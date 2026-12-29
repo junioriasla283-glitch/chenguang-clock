@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// 极轻量本地日志：只记关键节点和失败原因，用来排查“打不开、不更新、播不了”。
@@ -14,8 +15,41 @@ class AppLog {
 
   static final AppLog instance = AppLog._();
 
-  /// 诊断信息头部显示的版本，升级版本时同步改这一行。
-  static const String appVersion = '2.16.9+182';
+  /// 编译期兜底版本（形如 `2.16.17+190`）。
+  /// 真正显示与比较版本时用运行时从系统查到的 [appVersion]，
+  /// 这个常量只给查不到系统版本时垫底，并由测试保证跟 pubspec 一致。
+  static const String buildVersion = '2.16.18+191';
+
+  static const String _versionChannel = 'com.chenguang.clock/apk_install';
+
+  /// 当前版本的完整字符串（`版本名+构建号`），启动时由 [syncRuntimeVersion] 刷新。
+  static String appVersion = buildVersion;
+
+  /// 当前安装包的 versionCode，启动时刷新；查不到时按 [buildVersion] 解析。
+  static int appVersionCode = 191;
+
+  /// 从系统包管理器取真实版本号，避免手写常量跟 pubspec 走散。
+  static Future<void> syncRuntimeVersion() async {
+    try {
+      const MethodChannel channel = MethodChannel(_versionChannel);
+      final dynamic raw = await channel.invokeMethod<dynamic>('appVersion');
+      if (raw is Map) {
+        final String? name = raw['name'] as String?;
+        final int code = (raw['code'] as num?)?.toInt() ?? 0;
+        if (name != null && name.isNotEmpty && code > 0) {
+          appVersion = '$name+$code';
+          appVersionCode = code;
+          return;
+        }
+      }
+    } catch (_) {
+      // 非安卓平台或通道异常：保持编译期常量，不影响启动。
+    }
+    final int plus = buildVersion.indexOf('+');
+    appVersionCode = plus >= 0
+        ? (int.tryParse(buildVersion.substring(plus + 1)) ?? appVersionCode)
+        : appVersionCode;
+  }
 
   static const int _maxBytes = 256 * 1024;
   static const int _keepFiles = 2;
@@ -61,11 +95,11 @@ class AppLog {
     final String frames = stack == null
         ? ''
         : stack
-              .toString()
-              .split('\n')
-              .take(8)
-              .map((String l) => l.trim())
-              .join(' <- ');
+            .toString()
+            .split('\n')
+            .take(8)
+            .map((String l) => l.trim())
+            .join(' <- ');
     final String detail = <String>[
       if (cause != null) '$cause',
       if (frames.isNotEmpty) frames,
@@ -149,7 +183,8 @@ class AppLog {
     sb.writeln('辰光时钟 诊断信息');
     sb.writeln('版本：$appVersion');
     sb.writeln('生成时间：${_stamp()}');
-    sb.writeln('系统：${Platform.operatingSystem} ${Platform.operatingSystemVersion}');
+    sb.writeln(
+        '系统：${Platform.operatingSystem} ${Platform.operatingSystemVersion}');
     sb.writeln('--- 日志开始 ---');
     final String content = await readAll();
     sb.write(content.isEmpty ? '（暂无日志）\n' : content);

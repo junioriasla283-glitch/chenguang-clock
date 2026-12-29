@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'package:oled_landscape_clock/services/app_log.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:oled_landscape_clock/services/app_update_service.dart';
@@ -10,17 +12,25 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('版本比较', () {
-    test('远端构建号更大才算新版', () {
-      expect(AppUpdateService.isNewerCode(173, 172), isTrue);
-      expect(AppUpdateService.isNewerCode(172, 172), isFalse);
-      expect(AppUpdateService.isNewerCode(171, 172), isFalse);
+    test('只比“一致/不一致”，不按递增：清单有不同版本就提示更新', () {
+      expect(AppUpdateService.needsUpdate(173, 172), isTrue);
+      expect(AppUpdateService.needsUpdate(172, 172), isFalse);
+      // 清单换成更稳的旧版时也要能提示（回退场景）。
+      expect(AppUpdateService.needsUpdate(171, 172), isTrue);
+      // 清单缺版本号时不折腾用户。
+      expect(AppUpdateService.needsUpdate(0, 172), isFalse);
     });
 
-    test('当前版本号能从 appVersion 解析', () {
+    test('当前版本号跟编译期常量一致（不再写死具体数字）', () {
       final service = AppUpdateService.instance;
-      // 与 pubspec / app_log 同步的构建号；若以后改版本，这里应跟着升。
-      expect(service.currentCode, 182);
-      expect(service.currentName, '2.16.9');
+      // 具体数字由 app_version_sync_test 钉在 pubspec 上，
+      // 这里只验证解析链路没断：版本名 + 构建号都取得到。
+      expect(service.currentCode, greaterThan(0));
+      expect(service.currentName, isNotEmpty);
+      expect(
+        AppLog.appVersion,
+        startsWith(service.currentName),
+      );
     });
   });
 
@@ -151,7 +161,7 @@ void main() {
       expect(result.info?.versionCode, current + 1);
     });
 
-    test('相同/更低版本 → upToDate', () async {
+    test('版本一致 → upToDate；清单换成别的版本（含更旧的）→ 提示更新', () async {
       final same = await service.check(
         fetcher: fetcher(
           200,
@@ -172,7 +182,8 @@ void main() {
           }),
         ),
       );
-      expect(older.status, UpdateStatus.upToDate);
+      // 新规则：清单就是当前发布版，点更新直接下这一版，不再看谁大谁小。
+      expect(older.status, UpdateStatus.available);
     });
 
     test('404 → unavailable（尚未发布），不当作错误弹窗', () async {

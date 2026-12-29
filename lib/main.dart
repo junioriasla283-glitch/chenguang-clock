@@ -60,6 +60,8 @@ Future<void> main() async {
 
   // 先让日志可用、装上全局兜底，之后任何环节出错都能在本机留下线索。
   await AppLog.instance.init();
+  // 版本号以系统里真实安装的为准，避免“装完还提示有新版本”的死循环。
+  await AppLog.syncRuntimeVersion();
   _installErrorGuards();
 
   // 本地化日期数据（星期/月份）一次性载入，避免运行时按需初始化造成卡顿。

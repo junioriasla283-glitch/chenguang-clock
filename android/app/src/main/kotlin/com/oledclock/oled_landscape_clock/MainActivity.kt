@@ -21,6 +21,23 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    // 真实安装包版本：不再靠代码里写死的字符串，
+                    // 否则改了 pubspec 忘了改常量，就会一直提示“有新版本”。
+                    "appVersion" -> {
+                        val info = packageManager.getPackageInfo(packageName, 0)
+                        val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                            info.longVersionCode
+                        } else {
+                            @Suppress("DEPRECATION")
+                            info.versionCode.toLong()
+                        }
+                        result.success(
+                            mapOf(
+                                "name" to info.versionName,
+                                "code" to code,
+                            ),
+                        )
+                    }
                     "canInstallUnknown" -> result.success(canInstallUnknown())
                     "openInstallSettings" -> {
                         openUnknownSourcesSettings()

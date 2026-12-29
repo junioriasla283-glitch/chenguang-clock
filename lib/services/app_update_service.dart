@@ -346,24 +346,34 @@ class AppUpdateService {
 
   static const UpdatePrefs prefs = UpdatePrefs();
 
-  /// 本机 versionCode，取自 AppLog.appVersion（形如 `2.16.0+173`）。
+  /// 本机 versionCode：优先用启动时从系统查到的真实值
+  /// （[AppLog.appVersionCode]），查不到再退回编译期常量里的构建号。
   int get currentCode {
-    const raw = AppLog.appVersion;
-    final plus = raw.indexOf('+');
+    if (AppLog.appVersionCode > 0) return AppLog.appVersionCode;
+    final String raw = AppLog.appVersion;
+    final int plus = raw.indexOf('+');
     if (plus < 0) return 0;
     return int.tryParse(raw.substring(plus + 1).trim()) ?? 0;
   }
 
   /// 本机版本名（不含构建号）。
   String get currentName {
-    const raw = AppLog.appVersion;
-    final plus = raw.indexOf('+');
+    final String raw = AppLog.appVersion;
+    final int plus = raw.indexOf('+');
     return plus >= 0 ? raw.substring(0, plus) : raw;
   }
 
-  /// 纯版本比较：远端 code 是否比本机新。单独抽出方便单测。
+  /// 是否需要更新：只看“清单里的版本是不是跟本机一致”，不做递增比较。
+  ///
+  /// 规则由用户定：清单永远是当前发布的最新版，点更新就下这一版；
+  /// 不再要求远端构建号必须大于本机，避免改漏版本号时出现
+  /// “装完还提示有新版本”的死循环，也支持回退到更稳的旧版。
+  static bool needsUpdate(int remoteCode, int currentCode) =>
+      remoteCode > 0 && remoteCode != currentCode;
+
+  /// 兼容老测试/老调用：语义已并入 [needsUpdate]，仅保留名字。
   static bool isNewerCode(int remoteCode, int currentCode) =>
-      remoteCode > currentCode;
+      needsUpdate(remoteCode, currentCode);
 
   Future<UpdateCheckResult> check({ManifestFetcher? fetcher}) async {
     final ManifestFetcher fetch = fetcher ?? _defaultFetch;
@@ -398,7 +408,7 @@ class AppUpdateService {
         return const UpdateCheckResult(UpdateStatus.unavailable);
       }
 
-      if (isNewerCode(info.versionCode, currentCode)) {
+      if (needsUpdate(info.versionCode, currentCode)) {
         return UpdateCheckResult(UpdateStatus.available, info: info);
       }
       return const UpdateCheckResult(UpdateStatus.upToDate);
@@ -428,6 +438,10 @@ class AppUpdateService {
     final target = File(
       '${dir.path}/chenguang-update-${info.versionCode}.apk',
     );
+
+    // 只保留“清单这一版”的包：别的版本残留一律删掉，
+    // 免得点更新却装到上次下载的旧文件。
+    await _purgeOtherUpdateApks(dir, info.versionCode);
 
     // 同一版本之前已下完且校验通过：直接复用，不重复耗流量。
     if (await target.exists() &&
@@ -483,6 +497,23 @@ class AppUpdateService {
       }
     }
     throw UpdateDownloadException('$lastError');
+  }
+
+  /// 清掉更新目录里其他版本的安装包，只留当前清单这一版。
+  Future<void> _purgeOtherUpdateApks(Directory dir, int keepCode) async {
+    try {
+      await for (final FileSystemEntity entity in dir.list()) {
+        if (entity is! File) continue;
+        final String name = entity.uri.pathSegments.last;
+        if (!name.startsWith('chenguang-update-') || !name.endsWith('.apk')) {
+          continue;
+        }
+        if (name == 'chenguang-update-$keepCode.apk') continue;
+        await entity.delete();
+      }
+    } catch (_) {
+      // 删不掉不影响下载，静默跳过。
+    }
   }
 
   /// 实测各地址的速度，快者在前。测不动或全失败时保持原顺序。

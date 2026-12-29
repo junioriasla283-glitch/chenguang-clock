@@ -1,7 +1,7 @@
 name: oled_landscape_clock
 description: 极简横竖屏时钟（主页恒浅色字、RGB流光渐变、翻页时钟、摆钟报时、倒数日、天气与灾害预警）
 publish_to: 'none'
-version: 2.16.17+190
+version: 2.16.18+191
 
 environment:
   sdk: '>=3.2.0 <4.0.0'
