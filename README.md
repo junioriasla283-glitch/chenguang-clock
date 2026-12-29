@@ -52,6 +52,11 @@
 横屏主页：彩虹流光大字时间、星期、农历与日期，背景是天气动态壁纸<br>
 *Landscape home screen: rainbow-flow digits, weekday, lunar and solar dates, with a weather video wallpaper*
 
+| 倒计时 | 秒表 | 世界时钟 |
+| --- | --- | --- |
+| <img src="docs/screenshots/timer-countdown.jpg" width="340"> | <img src="docs/screenshots/timer-stopwatch.jpg" width="340"> | <img src="docs/screenshots/world-clock.jpg" width="340"> |
+| 5 / 15 / 25 / 45 分钟预设 + 自定义，主界面左右滑动切换<br>*5/15/25/45-minute presets plus custom; swipe sideways to switch* | 正计时秒表，向右滑动返回<br>*Stopwatch, swipe right to go back* | 主时区 + 副时区双卡，带 UTC 偏移和昼夜图标<br>*Dual-zone world clock with UTC offsets and day/night icons* |
+
 设置页各分区 / *Settings sections:*
 
 | 外观与核心保护 | 全局色彩与流光 |
@@ -78,6 +83,7 @@
 | **天气动态壁纸**：按天气类型在线拉取短视频素材做背景（素材托管在云端，仓库里不带，省体积）。 | **Weather video wallpaper**: downloads short clips per weather type as the background (hosted remotely, not shipped in the repo, keeps it small). |
 | **多套表盘与流光配色**：模拟表盘、数字表盘、多种字体与配色，流光滑块调色。 | **Clock faces & color themes**: analog and digital faces, several fonts and palettes, adjustable color sliders. |
 | **手势**：左边缘上下滑调亮度、右边缘调音量、中间横滑切换表盘，右侧下滑拉通知栏不会被抢。 | **Gestures**: swipe the left edge for brightness, right edge for volume, middle to switch faces. Pulling down the notification shade still works. |
+| **倒计时 / 秒表 / 世界时钟**：主界面左右滑动切换；倒计时有 5/15/25/45 分钟预设与自定义，秒表正计时，世界时钟可同屏看主副两个时区（带 UTC 偏移与昼夜图标）。 | **Timer, stopwatch, world clock**: swipe sideways on the home screen to switch. Countdown with 5/15/25/45-minute presets and custom input, a stopwatch, and a dual-zone world clock with UTC offsets and day/night icons. |
 | **8 种语言**：简体中文、繁體中文、English、日本語、한국어、Español、Français、Deutsch。 | **8 languages**: Simplified Chinese, Traditional Chinese, English, Japanese, Korean, Spanish, French, German. |
 | **应用内更新**：每天首次打开检查一次，有新版提醒；「以后再说」当天不再打扰，次日再提醒；重大版本措辞更醒目但仍可跳过，从不强制安装。三个下载源（自建 CDN / Gitee / GitHub）会先实测速度再选最快的。 | **In-app updates**: checks once a day, reminds you, "later" silences it for that day only; important releases are worded more strongly but never forced. Three mirrors (own CDN / Gitee / GitHub) are speed-tested and the fastest one is used. |
 | **诊断日志**：出问题时可一键把本地日志传给开发者（只在你点按时上传，上传前可看清内容）。 | **Diagnostic logs**: one-tap upload of local logs when something goes wrong (only when you tap, and you can read them first). |
