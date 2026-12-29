@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_strings.dart';
 import '../services/app_log.dart';
@@ -371,7 +372,11 @@ class _UpdateDialogState extends State<_UpdateDialog> {
         backgroundColor: cs.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
+          // 说明一长就容易把按钮顶出屏幕：给弹窗封顶，内容在中间区域滚动。
+          constraints: BoxConstraints(
+            maxWidth: 420,
+            maxHeight: MediaQuery.of(context).size.height * 0.82,
+          ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
             child: Column(
@@ -423,162 +428,214 @@ class _UpdateDialogState extends State<_UpdateDialog> {
                     ),
                   ],
                 ),
-                if (widget.info.important) ...[
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
-                    decoration: BoxDecoration(
-                      color: _kAccent.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: _kAccent.withValues(alpha: 0.45),
-                      ),
-                    ),
-                    child: Row(
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(
-                          Icons.priority_high_rounded,
-                          size: 16,
-                          color: _kAccent,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            strings.t('upd_important_hint'),
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              height: 1.45,
-                              color: cs.onSurface.withValues(alpha: 0.85),
+                        if (widget.info.important) ...[
+                          const SizedBox(height: 12),
+                          Container(
+                            padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+                            decoration: BoxDecoration(
+                              color: _kAccent.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: _kAccent.withValues(alpha: 0.45),
+                              ),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Icon(
+                                  Icons.priority_high_rounded,
+                                  size: 16,
+                                  color: _kAccent,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    strings.t('upd_important_hint'),
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      height: 1.45,
+                                      color:
+                                          cs.onSurface.withValues(alpha: 0.85),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
+                        ],
+                        if (notes.isNotEmpty) ...[
+                          const SizedBox(height: 14),
+                          Text(
+                            strings.t('upd_notes_title'),
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: cs.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            notes,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              height: 1.55,
+                              color: cs.onSurface.withValues(alpha: 0.78),
+                            ),
+                          ),
+                          if (widget.info.notesUrl.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            InkWell(
+                              onTap: () async {
+                                final Uri? uri =
+                                    Uri.tryParse(widget.info.notesUrl);
+                                if (uri == null) return;
+                                final bool ok = await launchUrl(
+                                  uri,
+                                  mode: LaunchMode.externalApplication,
+                                );
+                                if (!ok) {
+                                  AppLog.instance.warn(
+                                    'update',
+                                    '打开完整更新说明失败',
+                                  );
+                                }
+                              },
+                              borderRadius: BorderRadius.circular(6),
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 4),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      strings.t('upd_notes_full'),
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: _kAccent,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const Icon(
+                                      Icons.open_in_new_rounded,
+                                      size: 13,
+                                      color: _kAccent,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                        if (_phase == _DownloadPhase.downloading) ...[
+                          const SizedBox(height: 16),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: LinearProgressIndicator(
+                              value: _total > 0 ? _progress : null,
+                              minHeight: 8,
+                              backgroundColor:
+                                  cs.onSurface.withValues(alpha: 0.12),
+                              valueColor:
+                                  const AlwaysStoppedAnimation<Color>(_kAccent),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  _total > 0
+                                      ? strings.t(
+                                          'upd_downloading',
+                                          <String, String>{'percent': percent},
+                                        )
+                                      : strings.t('upd_downloading',
+                                          <String, String>{'percent': '…'}),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: cs.onSurface.withValues(alpha: 0.7),
+                                  ),
+                                ),
+                              ),
+                              if (_total > 0)
+                                Text(
+                                  '${_formatBytes(_received)} / ${_formatBytes(_total)}',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: cs.onSurface.withValues(alpha: 0.5),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                        if (_phase == _DownloadPhase.ready) ...[
+                          const SizedBox(height: 14),
+                          Text(
+                            strings.t('upd_ready_hint'),
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: cs.onSurface.withValues(alpha: 0.75),
+                            ),
+                          ),
+                        ],
+                        if (_phase == _DownloadPhase.error) ...[
+                          const SizedBox(height: 14),
+                          Row(
+                            children: [
+                              Icon(Icons.error_outline_rounded,
+                                  size: 16, color: Colors.redAccent.shade200),
+                              const SizedBox(width: 7),
+                              Expanded(
+                                child: Text(
+                                  strings.t(_errorKey ?? 'upd_download_error'),
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    height: 1.45,
+                                    color: Colors.redAccent,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                        if (_needPermission) ...[
+                          const SizedBox(height: 12),
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.orange.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.lock_open_rounded,
+                                    size: 16, color: Colors.orange),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    strings.t('upd_permission'),
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      height: 1.45,
+                                      color:
+                                          cs.onSurface.withValues(alpha: 0.82),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
-                ],
-                if (notes.isNotEmpty) ...[
-                  const SizedBox(height: 14),
-                  Text(
-                    strings.t('upd_notes_title'),
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                      color: cs.onSurface,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 200),
-                    child: SingleChildScrollView(
-                      child: Text(
-                        notes,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          height: 1.55,
-                          color: cs.onSurface.withValues(alpha: 0.78),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-                if (_phase == _DownloadPhase.downloading) ...[
-                  const SizedBox(height: 16),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: LinearProgressIndicator(
-                      value: _total > 0 ? _progress : null,
-                      minHeight: 8,
-                      backgroundColor: cs.onSurface.withValues(alpha: 0.12),
-                      valueColor: const AlwaysStoppedAnimation<Color>(_kAccent),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _total > 0
-                              ? strings.t(
-                                  'upd_downloading',
-                                  <String, String>{'percent': percent},
-                                )
-                              : strings.t('upd_downloading',
-                                  <String, String>{'percent': '…'}),
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: cs.onSurface.withValues(alpha: 0.7),
-                          ),
-                        ),
-                      ),
-                      if (_total > 0)
-                        Text(
-                          '${_formatBytes(_received)} / ${_formatBytes(_total)}',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: cs.onSurface.withValues(alpha: 0.5),
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-                if (_phase == _DownloadPhase.ready) ...[
-                  const SizedBox(height: 14),
-                  Text(
-                    strings.t('upd_ready_hint'),
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      color: cs.onSurface.withValues(alpha: 0.75),
-                    ),
-                  ),
-                ],
-                if (_phase == _DownloadPhase.error) ...[
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Icon(Icons.error_outline_rounded,
-                          size: 16, color: Colors.redAccent.shade200),
-                      const SizedBox(width: 7),
-                      Expanded(
-                        child: Text(
-                          strings.t(_errorKey ?? 'upd_download_error'),
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            height: 1.45,
-                            color: Colors.redAccent,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-                if (_needPermission) ...[
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: Colors.orange.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.lock_open_rounded,
-                            size: 16, color: Colors.orange),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            strings.t('upd_permission'),
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              height: 1.45,
-                              color: cs.onSurface.withValues(alpha: 0.82),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                ),
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,

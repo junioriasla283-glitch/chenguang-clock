@@ -77,6 +77,39 @@ def sha256_of(path: str) -> str:
     return h.hexdigest()
 
 
+# 清单里的更新说明有硬上限：老版本（b186 及以前）的弹窗说明区会把
+# 「立即下载」挤出屏幕，说明写长一行都可能让用户点不到升级按钮。
+# 实测（横屏 360dp + 字体放大 1.3）：三行以内、总字数 60 以内安全。
+MAX_NOTES_LINES = 3
+MAX_NOTES_LINE_CHARS = 24
+MAX_NOTES_TOTAL_CHARS = 80
+
+
+def check_notes_compact(notes, allow_long: bool) -> None:
+    if allow_long or not isinstance(notes, dict):
+        return
+    text = notes.get("zh") or next((v for v in notes.values() if v), "")
+    if not text:
+        return
+    lines = [ln for ln in str(text).splitlines() if ln.strip()]
+    problems = []
+    if len(lines) > MAX_NOTES_LINES:
+        problems.append(f"{len(lines)} 行（上限 {MAX_NOTES_LINES} 行）")
+    longest = max((len(ln) for ln in lines), default=0)
+    if longest > MAX_NOTES_LINE_CHARS:
+        problems.append(f"最长一行 {longest} 字（上限 {MAX_NOTES_LINE_CHARS} 字）")
+    total = len(str(text).replace("\n", ""))
+    if total > MAX_NOTES_TOTAL_CHARS:
+        problems.append(f"总字数 {total}（上限 {MAX_NOTES_TOTAL_CHARS}）")
+    if problems:
+        raise RuntimeError(
+            "清单更新说明太长：" + "；".join(problems) +
+            "。老版本的更新弹窗会因此把「立即下载」挤出屏幕，用户就升不了级。"
+            "请把详细说明放进 --notes-url 指向的网页，清单里只留三行以内的摘要；"
+            "确实需要长假说明时加 --notes-long（仅对新版本安全）。"
+        )
+
+
 def load_notes(args):
     if args.notes_json:
         with open(args.notes_json, "r", encoding="utf-8") as f:
@@ -200,6 +233,16 @@ def main():
     parser.add_argument("--apk", default="build/app/outputs/flutter-apk/app-release.apk")
     parser.add_argument("--notes", help="纯文本更新说明文件（作为中文）")
     parser.add_argument("--notes-json", help="多语言更新说明 JSON 文件")
+    parser.add_argument(
+        "--notes-url",
+        default="",
+        help="完整更新说明网页地址（清单写 notes_url，App 弹窗里显示入口）",
+    )
+    parser.add_argument(
+        "--notes-long",
+        action="store_true",
+        help="允许清单里写长假说明（只对 b187 以后安全，老版本会点不到下载按钮）",
+    )
     parser.add_argument("--prefix", default=DEFAULT_PREFIX, help="COS key 前缀")
     parser.add_argument("--domain", default=DEFAULT_BUCKET_DOMAIN, help="清单所在桶域名")
     parser.add_argument("--cos-script", default=DEFAULT_COS_SCRIPT, help="cos.py 路径")
@@ -282,7 +325,9 @@ def main():
         "important": bool(args.important),
         "min_supported_code": args.min_code,
         "release_notes": load_notes(args),
+        "notes_url": args.notes_url,
     }
+    check_notes_compact(info["release_notes"], args.notes_long)
 
     out_dir = os.path.join(root, "build", "update")
     os.makedirs(out_dir, exist_ok=True)

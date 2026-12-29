@@ -2453,6 +2453,16 @@ class AppStrings {
       "Taille du paquet {size}",
       "Paketgröße {size}",
     ],
+    "upd_notes_full": <String>[
+      "查看完整更新说明",
+      "查看完整更新說明",
+      "Full release notes",
+      "更新内容の詳細",
+      "전체 업데이트 내역",
+      "Notas completas",
+      "Notes complètes",
+      "Vollständige Hinweise",
+    ],
     "upd_notes_title": <String>[
       "更新内容",
       "更新內容",

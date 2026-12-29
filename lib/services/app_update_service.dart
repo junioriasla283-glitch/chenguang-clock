@@ -73,7 +73,14 @@ class UpdateInfo {
   final List<String> extraApkUrls;
 
   /// 原始更新说明：可能是字符串、字符串数组，或按语言分组的 Map。
+  ///
+  /// 注意：清单里这段**必须保持短**（三行以内、总字数几十个字）。
+  /// 老版本（b186 及以前）的弹窗说明区会被撑高，把「立即下载」挤出屏幕，
+  /// 用户就永远点不到升级按钮了。完整说明放 [notesUrl] 指向的网页。
   final Object? releaseNotes;
+
+  /// 完整更新说明网页地址，清单里字段 `notes_url`；为空则不显示入口。
+  final String notesUrl;
 
   const UpdateInfo({
     required this.versionCode,
@@ -87,6 +94,7 @@ class UpdateInfo {
     required this.forceUpdate,
     required this.minSupportedCode,
     required this.releaseNotes,
+    this.notesUrl = '',
     this.important = false,
     this.extraApkUrls = const <String>[],
   });
@@ -124,8 +132,9 @@ class UpdateInfo {
         rawUrl.isEmpty ? '' : Uri.parse(baseUrl).resolve(rawUrl).toString();
     final rawBackup =
         asString(json['apk_url_backup'] ?? json['apkUrlBackup']).trim();
-    final resolvedBackup =
-        rawBackup.isEmpty ? '' : Uri.parse(baseUrl).resolve(rawBackup).toString();
+    final resolvedBackup = rawBackup.isEmpty
+        ? ''
+        : Uri.parse(baseUrl).resolve(rawBackup).toString();
     final rawBackup2 =
         asString(json['apk_url_backup2'] ?? json['apkUrlBackup2']).trim();
     final resolvedBackup2 = rawBackup2.isEmpty
@@ -157,6 +166,7 @@ class UpdateInfo {
         json['min_supported_code'] ?? json['minSupportedCode'],
       ),
       releaseNotes: json['release_notes'] ?? json['releaseNotes'],
+      notesUrl: asString(json['notes_url'] ?? json['notesUrl']).trim(),
       extraApkUrls: extraUrls,
       important: json['important'] == true ||
           json['is_important'] == true ||
