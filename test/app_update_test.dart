@@ -73,6 +73,28 @@ void main() {
       expect(normal.important, isFalse);
     });
 
+    test('三个下载地址都解析进候选列表，去重且保序', () {
+      final info = parse(<String, dynamic>{
+        'version_code': 184,
+        'apk_url': 'https://cos.example.com/a.apk.bin',
+        'apk_url_backup': 'https://gitee.com/x/y/releases/download/v1/a.apk',
+        'apk_url_backup2': 'https://github.com/x/y/releases/download/v1/a.apk',
+        'apk_urls': <String>['https://cos.example.com/a.apk.bin'],
+      });
+      expect(info.apkUrls.length, 3);
+      expect(info.apkUrls.first, 'https://cos.example.com/a.apk.bin');
+      expect(info.apkUrls[1], contains('gitee.com'));
+      expect(info.apkUrls[2], contains('github.com'));
+    });
+
+    test('只有主地址时候选列表就一条，不会造出空地址', () {
+      final info = parse(<String, dynamic>{
+        'version_code': 184,
+        'apk_url': 'https://cos.example.com/a.apk.bin',
+      });
+      expect(info.apkUrls.length, 1);
+    });
+
     test('缺字段给安全默认值，不抛异常', () {
       final info = parse(<String, dynamic>{});
       expect(info.versionCode, 0);

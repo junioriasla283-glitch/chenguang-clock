@@ -8,7 +8,7 @@
 
 不想自己编译？直接装现成的包（Android 7.0+，arm64）：
 
-- 最新版安装包：[chenguang-clock-2.16.10-b183-arm64.apk](https://github.com/junioriasla283-glitch/chenguang-clock/releases/download/v2.16.10/chenguang-clock-2.16.10-b183-arm64.apk)（22.1 MB，debug 证书，可直接覆盖安装）
+- 最新版安装包：[chenguang-clock-2.16.11-b184-arm64.apk](https://github.com/junioriasla283-glitch/chenguang-clock/releases/download/v2.16.11/chenguang-clock-2.16.11-b184-arm64.apk)（22.1 MB，debug 证书，可直接覆盖安装）
 - 全部版本：[Releases](https://github.com/junioriasla283-glitch/chenguang-clock/releases)
 
 ## 功能
@@ -19,7 +19,7 @@
 - **多套表盘与流光配色**：模拟表盘、数字表盘、多种字体与配色，流光滑块调色。
 - **手势**：左边缘上下滑调亮度、右边缘调音量、中间横滑切换表盘，右侧下滑拉通知栏不会被抢。
 - **8 种语言**：简体中文、繁體中文、English、日本語、한국어、Español、Français、Deutsch。
-- **应用内更新**：每天首次打开检查一次，有新版提醒；「以后再说」当天不再打扰，次日再提醒；重大版本措辞更醒目但仍可跳过，从不强制安装。安装包走腾讯云 CDN 直连 + 4 路并发分块，实测比单连接的 Gitee 附件快数倍；CDN 异常时自动切回备用地址。
+- **应用内更新**：每天首次打开检查一次，有新版提醒；「以后再说」当天不再打扰，次日再提醒；重大版本措辞更醒目但仍可跳过，从不强制安装。安装包有腾讯云 CDN、Gitee、GitHub 三个下载源，点更新后先各试拉一小段实测速度，谁快用谁（国内走腾讯云，海外自动走 GitHub），再叠加 4 路并发分块；某个源失败自动换下一个。
 - **诊断日志**：出问题时可一键把本地日志传给开发者（只在你点按时上传，上传前可看清内容）。
 - **匿名安装计数**：应用内更新包下载校验通过后，只上报“哪个版本被下载了”和时间，不含设备号、机型、账号。
 

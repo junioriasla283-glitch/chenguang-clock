@@ -53,8 +53,12 @@ class UpdateInfo {
   final String versionName;
   final String apkUrl;
 
-  /// 备用下载地址：主地址失败时自动换它重试（一般是 Gitee 附件）。
+  /// 备用下载地址 1：主地址失败时自动换它重试（一般是 Gitee 附件）。
   final String apkUrlBackup;
+
+  /// 备用下载地址 2：清单里的 apk_url_backup2（一般是 GitHub Release）。
+  /// 三个地址按顺序只是“候选”，真正用哪个由下载前的实测测速决定。
+  final String apkUrlBackup2;
   final int fileSize;
   final String sha256;
   final String publishedAt;
@@ -65,6 +69,9 @@ class UpdateInfo {
   final bool important;
   final int minSupportedCode;
 
+  /// 清单里数组写法多给的地址（`apk_urls`），一般不用。
+  final List<String> extraApkUrls;
+
   /// 原始更新说明：可能是字符串、字符串数组，或按语言分组的 Map。
   final Object? releaseNotes;
 
@@ -74,13 +81,31 @@ class UpdateInfo {
     required this.apkUrl,
     required this.fileSize,
     this.apkUrlBackup = '',
+    this.apkUrlBackup2 = '',
     required this.sha256,
     required this.publishedAt,
     required this.forceUpdate,
     required this.minSupportedCode,
     required this.releaseNotes,
     this.important = false,
+    this.extraApkUrls = const <String>[],
   });
+
+  /// 全部候选下载地址（去空、去重）。顺序只是默认顺序，
+  /// 实际下载前会实测每个地址的速度再决定先用哪个。
+  List<String> get apkUrls {
+    final List<String> out = <String>[];
+    for (final String u in <String>[
+      apkUrl,
+      apkUrlBackup,
+      apkUrlBackup2,
+      ...extraApkUrls,
+    ]) {
+      final String t = u.trim();
+      if (t.isNotEmpty && !out.contains(t)) out.add(t);
+    }
+    return out;
+  }
 
   factory UpdateInfo.fromJson(
     Map<String, dynamic> json, {
@@ -101,12 +126,29 @@ class UpdateInfo {
         asString(json['apk_url_backup'] ?? json['apkUrlBackup']).trim();
     final resolvedBackup =
         rawBackup.isEmpty ? '' : Uri.parse(baseUrl).resolve(rawBackup).toString();
+    final rawBackup2 =
+        asString(json['apk_url_backup2'] ?? json['apkUrlBackup2']).trim();
+    final resolvedBackup2 = rawBackup2.isEmpty
+        ? ''
+        : Uri.parse(baseUrl).resolve(rawBackup2).toString();
+    // 也接受数组写法 apk_urls: ["...", "..."]
+    final List<String> extraUrls = <String>[];
+    final Object? rawList = json['apk_urls'] ?? json['apkUrls'];
+    if (rawList is List) {
+      for (final Object? item in rawList) {
+        final String t = asString(item).trim();
+        if (t.isNotEmpty) {
+          extraUrls.add(Uri.parse(baseUrl).resolve(t).toString());
+        }
+      }
+    }
 
     return UpdateInfo(
       versionCode: asInt(json['version_code'] ?? json['versionCode']),
       versionName: asString(json['version_name'] ?? json['versionName']),
       apkUrl: resolvedUrl,
       apkUrlBackup: resolvedBackup,
+      apkUrlBackup2: resolvedBackup2,
       fileSize: asInt(json['file_size'] ?? json['fileSize']),
       sha256: asString(json['sha256']).trim().toLowerCase(),
       publishedAt: asString(json['published_at'] ?? json['publishedAt']),
@@ -115,6 +157,7 @@ class UpdateInfo {
         json['min_supported_code'] ?? json['minSupportedCode'],
       ),
       releaseNotes: json['release_notes'] ?? json['releaseNotes'],
+      extraApkUrls: extraUrls,
       important: json['important'] == true ||
           json['is_important'] == true ||
           json['isImportant'] == true,
@@ -365,13 +408,11 @@ class AppUpdateService {
       if (cachedHash == info.sha256) return target;
     }
 
-    final List<String> urls = <String>[];
-    for (final String u in <String>[info.apkUrl, info.apkUrlBackup]) {
-      if (u.trim().isNotEmpty && !urls.contains(u)) urls.add(u);
-    }
-    if (urls.isEmpty) {
+    if (info.apkUrls.isEmpty) {
       throw UpdateDownloadException('没有可用的下载地址');
     }
+    // 国内走腾讯云、海外走 GitHub，谁快用谁：先各试一小段，按速度排序。
+    final List<String> urls = await _rankBySpeed(info.apkUrls);
 
     final _ProgressThrottle throttle = _ProgressThrottle(onProgress);
     Object? lastError;
@@ -405,6 +446,63 @@ class AppUpdateService {
       }
     }
     throw UpdateDownloadException('$lastError');
+  }
+
+  /// 实测各地址的速度，快者在前。测不动或全失败时保持原顺序。
+  ///
+  /// 逐个测（并发会互相抢带宽、排出来的是假数据）。速度只看“首字节之后
+  /// 的传输时间”，否则握手 1 秒的延迟会把 10MB/s 和 2MB/s 的差距盖掉。
+  Future<List<String>> _rankBySpeed(List<String> urls) async {
+    if (urls.length < 2) return urls;
+    final Map<String, double> scores = <String, double>{};
+    for (final String u in urls) {
+      final double? sc = await _probeSpeed(u);
+      if (sc != null && sc > 0) scores[u] = sc;
+    }
+    if (scores.length < 2) return urls;
+    final List<String> ranked = scores.keys.toList()
+      ..sort((String a, String b) => scores[b]!.compareTo(scores[a]!));
+    for (final String u in urls) {
+      if (!ranked.contains(u)) ranked.add(u);
+    }
+    return ranked;
+  }
+
+  /// 试拉一小段，返回“字节/毫秒”的速度分；失败返回 null。
+  Future<double?> _probeSpeed(String url) async {
+    final HttpClient client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 4);
+    final Stopwatch watch = Stopwatch()..start();
+    try {
+      final HttpClientRequest req = await client
+          .getUrl(Uri.parse(url))
+          .timeout(const Duration(seconds: 6));
+      req.followRedirects = true;
+      req.maxRedirects = 5;
+      req.headers.set(HttpHeaders.rangeHeader, 'bytes=0-${_probeBytes - 1}');
+      final HttpClientResponse res = await req.close().timeout(
+            const Duration(seconds: 8),
+          );
+      if (res.statusCode != HttpStatus.ok &&
+          res.statusCode != HttpStatus.partialContent) {
+        return null;
+      }
+      int got = 0;
+      int firstByteMs = -1;
+      await for (final List<int> chunk in res) {
+        if (firstByteMs < 0) firstByteMs = watch.elapsedMilliseconds;
+        got += chunk.length;
+        if (got >= _probeBytes) break;
+      }
+      final int totalMs = watch.elapsedMilliseconds;
+      if (got <= 0) return null;
+      final int streamMs = totalMs - (firstByteMs < 0 ? totalMs : firstByteMs);
+      return got / (streamMs <= 0 ? 1 : streamMs);
+    } catch (_) {
+      return null;
+    } finally {
+      client.close(force: true);
+    }
   }
 
   /// 从单个地址下载：先试分段并发，服务器不支持分段就退回单连接。
@@ -590,6 +688,7 @@ class AppUpdateService {
   }
 
   static const int _parallelThresholdBytes = 3 * 1024 * 1024;
+  static const int _probeBytes = 512 * 1024;
   static const int _parallelConnections = 4;
 
   static Future<void> _deleteQuietly(File f) async {

@@ -203,6 +203,8 @@ def main():
     parser.add_argument("--prefix", default=DEFAULT_PREFIX, help="COS key 前缀")
     parser.add_argument("--domain", default=DEFAULT_BUCKET_DOMAIN, help="清单所在桶域名")
     parser.add_argument("--cos-script", default=DEFAULT_COS_SCRIPT, help="cos.py 路径")
+    parser.add_argument("--gh-owner", default="junioriasla283-glitch", help="GitHub 用户名（备用地址 2）")
+    parser.add_argument("--gh-repo", default="chenguang-clock", help="GitHub 仓库名（备用地址 2）")
     parser.add_argument("--owner", default=DEFAULT_GITEE_OWNER, help="Gitee 用户名")
     parser.add_argument("--repo", default=DEFAULT_GITEE_REPO, help="Gitee 仓库名")
     parser.add_argument("--env-file", default=DEFAULT_ENV_FILE, help="含 GITEE_TOKEN 的私密文件")
@@ -255,6 +257,11 @@ def main():
     gitee_url = (
         f"https://gitee.com/{args.owner}/{args.repo}/releases/download/{tag}/{asset_name}"
     )
+    gh_tag = f"v{version_name}"
+    gh_url = (
+        f"https://github.com/{args.gh_owner}/{args.gh_repo}/releases/download/"
+        f"{gh_tag}/{asset_name}"
+    )
     cos_apk_key = f"{args.prefix}/apk/chenguang-clock-{version_name}-b{version_code}-arm64.apk.bin"
     cos_apk_url = f"{args.domain}/{cos_apk_key}"
     use_cos_apk = not args.no_cos_apk
@@ -267,6 +274,7 @@ def main():
         "version_name": version_name,
         "apk_url": apk_url,
         "apk_url_backup": gitee_url,
+        "apk_url_backup2": gh_url,
         "file_size": size,
         "sha256": digest,
         "published_at": datetime.now().strftime("%Y-%m-%d"),
@@ -293,6 +301,7 @@ def main():
             print(f"  1) APK 传 COS   -> {cos_apk_key}（存成 .apk.bin 绕开默认域名限制）")
         print(f"  2) APK 传 Gitee -> {args.owner}/{args.repo} @ {tag} / {asset_name}（备用地址）")
         print(f"  3) 复验直链    -> {apk_url}")
+        print(f"  备用地址 2      -> {gh_url}（GitHub Release，海外用户测速会优先选它）")
         print(f"  4) 清单传 COS  -> {manifest_key}")
         print(f"  清单地址：{manifest_url}")
         return
@@ -332,7 +341,7 @@ def main():
         print("  已按 --no-manifest 跳过清单上传：线上用户还不会收到更新提示")
         print(f"\nAPK 已就绪：v{version_name} (b{version_code})")
         print(f"  主地址：{apk_url}")
-        print(f"  备用：{gitee_url}")
+        print(f"  备用2：{gh_url}")
         return
 
     cos_upload(args.cos_script, manifest_local, manifest_key)
@@ -346,7 +355,7 @@ def main():
 
     print(f"\n发布完成：v{version_name} (b{version_code})")
     print(f"  主地址：{apk_url}")
-    print(f"  备用：{gitee_url}")
+    print(f"  备用2：{gh_url}")
     print(f"  更新清单：{manifest_url}")
 
 
