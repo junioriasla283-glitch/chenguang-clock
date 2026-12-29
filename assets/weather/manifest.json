@@ -1,0 +1,328 @@
+{
+  "manifestVersion": 7,
+  "delivery": "remote",
+  "baseUrl": "https://oled-clock-media-1567795587.cos.ap-guangzhou.myqcloud.com",
+  "note": "remote: all clips downloaded from cloud; no bundled videos in APK",
+  "clips": [
+    {
+      "id": "clear_night_1",
+      "weather": "clear_night",
+      "file": "clear_night_1.mp4",
+      "size": 833864,
+      "sha256": "0fe1ca5138f72bcd35d58b968ff7acaffd5768f8f1234fdb706155ac34cd3d1b",
+      "duration": 9.0
+    },
+    {
+      "id": "clear_night_2",
+      "weather": "clear_night",
+      "file": "clear_night_2.mp4",
+      "size": 800523,
+      "sha256": "9769e8fd36fce85ddfa6225299fa112d200fbd78870e868e1f62b064b391397d",
+      "duration": 7.5
+    },
+    {
+      "id": "clear_night_3",
+      "weather": "clear_night",
+      "file": "clear_night_3.mp4",
+      "size": 680139,
+      "sha256": "bbef35c8e5997e0c9beb687c992b6dbc9e41bb588714359e4432f3dfc3500a1d",
+      "duration": 7.5
+    },
+    {
+      "id": "fog_1",
+      "weather": "fog",
+      "file": "fog_1.mp4",
+      "size": 651270,
+      "sha256": "921430dc5da1c8f03d5efa2cc5bf434fc16bf82887184b6b186918ccf2ba218a",
+      "duration": 9.0
+    },
+    {
+      "id": "fog_2",
+      "weather": "fog",
+      "file": "fog_2.mp4",
+      "size": 969765,
+      "sha256": "dd3d6fab17e53079c6fb80a2b0dec8476426ccdf17f5aa9512b810e8dab07939",
+      "duration": 7.5
+    },
+    {
+      "id": "fog_3",
+      "weather": "fog",
+      "file": "fog_3.mp4",
+      "size": 1028780,
+      "sha256": "8203661e59e2f08d1cd7ec52ce1bedc50cc811dd5bb676b05b6663ca08f32f9a",
+      "duration": 7.5
+    },
+    {
+      "id": "haze_1",
+      "weather": "haze",
+      "file": "haze_1.mp4",
+      "size": 3831975,
+      "sha256": "5b6f218187202feee36cd1748f0f68c85b89f0c9de8e6a578b8b91c650425564",
+      "duration": 8.0
+    },
+    {
+      "id": "haze_2",
+      "weather": "haze",
+      "file": "haze_2.mp4",
+      "size": 399605,
+      "sha256": "4155b10101f31ebeebc469001e71ec06ee500623142ff847d15b6130ada57d9e",
+      "duration": 7.5
+    },
+    {
+      "id": "heavy_rain_1",
+      "weather": "heavy_rain",
+      "file": "heavy_rain_1.mp4",
+      "size": 4197682,
+      "sha256": "8ef4c815acd1174c03c205ce1ee11f61d1c784b8c7054ef0774d8fbf95c28f2a",
+      "duration": 8.0
+    },
+    {
+      "id": "heavy_rain_2",
+      "weather": "heavy_rain",
+      "file": "heavy_rain_2.mp4",
+      "size": 1696970,
+      "sha256": "30a6b99d1d1d68b6e2bd72c7947076d5e2325f76ce98cd97b5872d1f0c789de9",
+      "duration": 7.5
+    },
+    {
+      "id": "light_rain_1",
+      "weather": "light_rain",
+      "file": "light_rain_1.mp4",
+      "size": 520635,
+      "sha256": "c8adbf24a43e149d0b698132deaaeaaf4bd14f8467fc10867e33b12748c9be4e",
+      "duration": 8.0
+    },
+    {
+      "id": "light_rain_2",
+      "weather": "light_rain",
+      "file": "light_rain_2.mp4",
+      "size": 863143,
+      "sha256": "069ab9a31c2b89ecea3dd6b4ff677ef78a81254efcf478a1632e4b03318996b7",
+      "duration": 7.5
+    },
+    {
+      "id": "light_rain_3",
+      "weather": "light_rain",
+      "file": "light_rain_3.mp4",
+      "size": 550717,
+      "sha256": "b3ee8cb5df96eeab5feefcdf83458a01edc4a8c0bc1d6a0db370af9fedff2a89",
+      "duration": 7.5
+    },
+    {
+      "id": "moderate_rain_1",
+      "weather": "moderate_rain",
+      "file": "moderate_rain_1.mp4",
+      "size": 865835,
+      "sha256": "b82fb80f9bfb83bf9f4e444f68b9cedcbf3e3f1543141c012e00242e4005ca37",
+      "duration": 9.0
+    },
+    {
+      "id": "moderate_rain_2",
+      "weather": "moderate_rain",
+      "file": "moderate_rain_2.mp4",
+      "size": 464695,
+      "sha256": "e3f734c67a74f98f8c90a26aa189eea5ff632afb99555252697761896a678e55",
+      "duration": 7.5
+    },
+    {
+      "id": "moderate_rain_3",
+      "weather": "moderate_rain",
+      "file": "moderate_rain_3.mp4",
+      "size": 1636226,
+      "sha256": "7ad4b6a3182fe1f46d70cca7b08483c064390888dc42c7a1f1568758bc707f50",
+      "duration": 7.5
+    },
+    {
+      "id": "overcast_1",
+      "weather": "overcast",
+      "file": "overcast_1.mp4",
+      "size": 436212,
+      "sha256": "e029ea1a121f87dddf20db913266072d98fa96fa455a216c9c628993b6602460",
+      "duration": 7.5
+    },
+    {
+      "id": "overcast_2",
+      "weather": "overcast",
+      "file": "overcast_2.mp4",
+      "size": 373264,
+      "sha256": "8e2ec824b31fba94977ccfe14a63486d7d521d94008e2cf498cd7f850b01fcef",
+      "duration": 7.5
+    },
+    {
+      "id": "partly_cloudy_1",
+      "weather": "partly_cloudy",
+      "file": "partly_cloudy_1.mp4",
+      "size": 436587,
+      "sha256": "3cf0b1ff143fce950a54a930b71b7479faf9161e8f76d42e608ac1e87218849f",
+      "duration": 7.5
+    },
+    {
+      "id": "partly_cloudy_2",
+      "weather": "partly_cloudy",
+      "file": "partly_cloudy_2.mp4",
+      "size": 934234,
+      "sha256": "b64059ce0fe874b37fe28f26ac9011e9aa909a5b60a7b99674ecf0431922ebe3",
+      "duration": 7.5
+    },
+    {
+      "id": "partly_cloudy_3",
+      "weather": "partly_cloudy",
+      "file": "partly_cloudy_3.mp4",
+      "size": 882404,
+      "sha256": "30a6459f9acb1ac3f671776d93cb7b3005aee9743582224666c5c9e6409b4ab7",
+      "duration": 7.5
+    },
+    {
+      "id": "partly_cloudy_night_1",
+      "weather": "partly_cloudy_night",
+      "file": "partly_cloudy_night_1.mp4",
+      "size": 2541964,
+      "sha256": "24e44ca2e5ea46064b27b37d488e882af6602ceb6c007b4b692d8bb9b701989d",
+      "duration": 8.0
+    },
+    {
+      "id": "partly_cloudy_night_2",
+      "weather": "partly_cloudy_night",
+      "file": "partly_cloudy_night_2.mp4",
+      "size": 270022,
+      "sha256": "ab44a88b14755afb25f6bb5e7c3a791108ef9d5b67134af3ac2ae510627fd564",
+      "duration": 7.5
+    },
+    {
+      "id": "partly_cloudy_night_3",
+      "weather": "partly_cloudy_night",
+      "file": "partly_cloudy_night_3.mp4",
+      "size": 3563550,
+      "sha256": "c6565130c3aa2cc9afe09f3d29a419865c8f1886733e4d9afe535b437d9dd083",
+      "duration": 8.0
+    },
+    {
+      "id": "partly_cloudy_night_4",
+      "weather": "partly_cloudy_night",
+      "file": "partly_cloudy_night_4.mp4",
+      "size": 3804662,
+      "sha256": "b3691a6cb4cc5fd1688aa8524ca32f2c579de61161bb3bc0b689cb2086edda83",
+      "duration": 8.0
+    },
+    {
+      "id": "partly_cloudy_night_5",
+      "weather": "partly_cloudy_night",
+      "file": "partly_cloudy_night_5.mp4",
+      "size": 4462860,
+      "sha256": "a3fd5dc21f15b133c146ff73bb141c9ae4f67de81f67d4facba297302cbe2943",
+      "duration": 7.7
+    },
+    {
+      "id": "snow_1",
+      "weather": "snow",
+      "file": "snow_1.mp4",
+      "size": 5241985,
+      "sha256": "e0c4f0e099db5ebc43edd2f99d4fdd6dae32bd4f5bf2dbdb040c86abc143bbc1",
+      "duration": 8.37
+    },
+    {
+      "id": "snow_2",
+      "weather": "snow",
+      "file": "snow_2.mp4",
+      "size": 2258323,
+      "sha256": "2ecf48951123cd699ef4dcaee9a498e4a9c68dcc6477e1b9498921495ade8dba",
+      "duration": 7.5
+    },
+    {
+      "id": "snow_3",
+      "weather": "snow",
+      "file": "snow_3.mp4",
+      "size": 1269054,
+      "sha256": "8004b3a857552ad158b9e27c0f7030ca6053fb5725fa756fe02b58800be3ad69",
+      "duration": 7.5
+    },
+    {
+      "id": "sun_1",
+      "weather": "sun",
+      "file": "sun_1.mp4",
+      "size": 2252012,
+      "sha256": "83fbc3a7b7025f70b09371d5b606f5cddbfb02a89485a1a3700bb3dcedd2e350",
+      "duration": 7.5
+    },
+    {
+      "id": "sun_2",
+      "weather": "sun",
+      "file": "sun_2.mp4",
+      "size": 2160417,
+      "sha256": "300edd2728ca21710a265e96069572f3d745d119b7547ca40b0711a0c1cfa645",
+      "duration": 7.5
+    },
+    {
+      "id": "sun_3",
+      "weather": "sun",
+      "file": "sun_3.mp4",
+      "size": 670909,
+      "sha256": "6e3e98d96b7a1f745975c5bf2e00676fda2797552a0a04add82bfa1eb43a0448",
+      "duration": 7.5
+    },
+    {
+      "id": "sun_4",
+      "weather": "sun",
+      "file": "pool/sun_4.mp4",
+      "size": 3605793,
+      "sha256": "bec0f8d639b465663b903a388d59b855f3c28c85021fd8ba5d9798b65f23b34c",
+      "duration": 7.5
+    },
+    {
+      "id": "sun_5",
+      "weather": "sun",
+      "file": "sun_5.mp4",
+      "size": 8506345,
+      "sha256": "aa7a7d3ddb8407ac3d28827a4ed90a7f1d4f1d42d77da2404c2673d37881370a",
+      "duration": 7.5
+    },
+    {
+      "id": "thunderstorm_1",
+      "weather": "thunderstorm",
+      "file": "thunderstorm_1.mp4",
+      "size": 650710,
+      "sha256": "b44f270d5075b569e778400f5696dcf4e5ed6a825136113ccc012bd89830db2d",
+      "duration": 6.63
+    },
+    {
+      "id": "thunderstorm_2",
+      "weather": "thunderstorm",
+      "file": "thunderstorm_2.mp4",
+      "size": 276614,
+      "sha256": "dee837e3012f7b8538ee2e8b69824fd34f2f186a28173392830b7009751d4a11",
+      "duration": 7.5
+    },
+    {
+      "id": "thunderstorm_3",
+      "weather": "thunderstorm",
+      "file": "thunderstorm_3.mp4",
+      "size": 396722,
+      "sha256": "5f74daee195d448e8c502ddf3bdc1e03b9cd9d49095c221c83b111cd3ab70c93",
+      "duration": 7.5
+    },
+    {
+      "id": "wind_1",
+      "weather": "wind",
+      "file": "wind_1.mp4",
+      "size": 5813739,
+      "sha256": "d3f4583e6b01a6e178cf32fdbd1d73db3a81466c519fbf9d0604ac146dcc5052",
+      "duration": 8.0
+    },
+    {
+      "id": "wind_2",
+      "weather": "wind",
+      "file": "wind_2.mp4",
+      "size": 1756768,
+      "sha256": "6b4beb18912ab3c81a5f97d8b8a06ca16cf3d23c2b34dd2d14bca7076511ed5f",
+      "duration": 7.5
+    },
+    {
+      "id": "wind_3",
+      "weather": "wind",
+      "file": "wind_3.mp4",
+      "size": 1713461,
+      "sha256": "2345fcad34f5f773a4ec85d5c81120fbd1f45ab5589c757b897f79bc136bde25",
+      "duration": 7.5
+    }
+  ]
+}

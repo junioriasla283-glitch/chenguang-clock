@@ -1,0 +1,211 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:oled_landscape_clock/services/app_update_service.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('版本比较', () {
+    test('远端构建号更大才算新版', () {
+      expect(AppUpdateService.isNewerCode(173, 172), isTrue);
+      expect(AppUpdateService.isNewerCode(172, 172), isFalse);
+      expect(AppUpdateService.isNewerCode(171, 172), isFalse);
+    });
+
+    test('当前版本号能从 appVersion 解析', () {
+      final service = AppUpdateService.instance;
+      // 与 pubspec / app_log 同步的构建号；若以后改版本，这里应跟着升。
+      expect(service.currentCode, 181);
+      expect(service.currentName, '2.16.8');
+    });
+  });
+
+  group('UpdateInfo 解析', () {
+    UpdateInfo parse(Map<String, dynamic> json) {
+      return UpdateInfo.fromJson(
+        json,
+        baseUrl: 'https://example.com/chenguang-release/version.json',
+      );
+    }
+
+    test('完整字段（下划线命名）正确解析，sha 转小写', () {
+      final info = parse(<String, dynamic>{
+        'version_code': 175,
+        'version_name': '2.16.2',
+        'apk_url': 'https://example.com/chenguang-release/a.apk',
+        'file_size': 35495507,
+        'sha256': 'ABCDEF',
+        'published_at': '2026-12-27',
+        'force_update': true,
+        'release_notes': '修复问题',
+      });
+      expect(info.versionCode, 175);
+      expect(info.versionName, '2.16.2');
+      expect(info.fileSize, 35495507);
+      expect(info.sha256, 'abcdef');
+      expect(info.forceUpdate, isTrue);
+      expect(info.notesFor('zh'), '修复问题');
+    });
+
+    test('相对 apk 地址按清单 URL 拼接', () {
+      final info = parse(<String, dynamic>{
+        'version_code': 175,
+        'apk_url': 'chenguang-2.16.2.apk',
+      });
+      expect(
+        info.apkUrl,
+        'https://example.com/chenguang-release/chenguang-2.16.2.apk',
+      );
+    });
+
+    test('重大版本标记 important 能识别，缺省为 false', () {
+      final important = parse(<String, dynamic>{
+        'version_code': 180,
+        'important': true,
+      });
+      expect(important.important, isTrue);
+
+      final normal = parse(<String, dynamic>{'version_code': 180});
+      expect(normal.important, isFalse);
+    });
+
+    test('缺字段给安全默认值，不抛异常', () {
+      final info = parse(<String, dynamic>{});
+      expect(info.versionCode, 0);
+      expect(info.apkUrl, '');
+      expect(info.fileSize, 0);
+      expect(info.forceUpdate, isFalse);
+      expect(info.notesFor('zh'), '');
+    });
+
+    test('更新说明支持字符串、数组和多语言 Map（含繁中回退）', () {
+      final listInfo = parse(<String, dynamic>{
+        'version_code': 1,
+        'release_notes': <String>['第一条', '第二条'],
+      });
+      expect(listInfo.notesFor('zh'), '第一条\n第二条');
+
+      final mapInfo = parse(<String, dynamic>{
+        'version_code': 1,
+        'release_notes': <String, dynamic>{
+          'zh': '简体',
+          'en': 'English',
+        },
+      });
+      expect(mapInfo.notesFor('zh'), '简体');
+      // 没有繁中文案时回退到简体，而不是返回 key 或空白。
+      expect(mapInfo.notesFor('zh_hant'), '简体');
+      expect(mapInfo.notesFor('ja'), '简体');
+      expect(mapInfo.notesFor('en'), 'English');
+    });
+  });
+
+  group('检测状态机', () {
+    final service = AppUpdateService.instance;
+    final current = service.currentCode;
+
+    ManifestFetcher fetcher(int status, String body) {
+      return (String url) async => ManifestResponse(status, body);
+    }
+
+    test('远端更高版本 → available 且带信息', () async {
+      final result = await service.check(
+        fetcher: fetcher(
+          200,
+          jsonEncode(<String, dynamic>{
+            'version_code': current + 1,
+            'version_name': '9.9.9',
+            'apk_url': 'a.apk',
+            'file_size': 100,
+            'sha256': 'x',
+          }),
+        ),
+      );
+      expect(result.status, UpdateStatus.available);
+      expect(result.info?.versionCode, current + 1);
+    });
+
+    test('相同/更低版本 → upToDate', () async {
+      final same = await service.check(
+        fetcher: fetcher(
+          200,
+          jsonEncode(<String, dynamic>{
+            'version_code': current,
+            'apk_url': 'a.apk',
+          }),
+        ),
+      );
+      expect(same.status, UpdateStatus.upToDate);
+
+      final older = await service.check(
+        fetcher: fetcher(
+          200,
+          jsonEncode(<String, dynamic>{
+            'version_code': current - 1,
+            'apk_url': 'a.apk',
+          }),
+        ),
+      );
+      expect(older.status, UpdateStatus.upToDate);
+    });
+
+    test('404 → unavailable（尚未发布），不当作错误弹窗', () async {
+      final result = await service.check(fetcher: fetcher(404, ''));
+      expect(result.status, UpdateStatus.unavailable);
+    });
+
+    test('500 → failure', () async {
+      final result = await service.check(fetcher: fetcher(500, 'err'));
+      expect(result.status, UpdateStatus.failure);
+    });
+
+    test('清单缺有效版本 → unavailable', () async {
+      final result = await service.check(
+        fetcher: fetcher(
+          200,
+          jsonEncode(<String, dynamic>{'version_code': 0}),
+        ),
+      );
+      expect(result.status, UpdateStatus.unavailable);
+    });
+
+    test('网络抛异常 → failure 且不向外抛', () async {
+      final result = await service.check(
+        fetcher: (String url) async => throw const SocketException('offline'),
+      );
+      expect(result.status, UpdateStatus.failure);
+    });
+  });
+
+  group('更新偏好', () {
+    setUp(() {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+    });
+
+    test('自动检查默认开启，可关闭', () async {
+      const prefs = UpdatePrefs();
+      expect(await prefs.autoCheckEnabled(), isTrue);
+      await prefs.setAutoCheck(false);
+      expect(await prefs.autoCheckEnabled(), isFalse);
+    });
+
+    test('“以后再说”只压当天，换更高版本号立即重新提醒', () async {
+      const prefs = UpdatePrefs();
+      expect(await prefs.snoozedToday(178), isFalse);
+      await prefs.snoozeToday(178);
+      expect(await prefs.snoozedToday(178), isTrue);
+      // 换到更高版本号：不算“今天已跳过”。
+      expect(await prefs.snoozedToday(179), isFalse);
+    });
+
+    test('静默检查每天只认领一次', () async {
+      const prefs = UpdatePrefs();
+      expect(await prefs.claimSilentCheckToday(), isTrue);
+      expect(await prefs.claimSilentCheckToday(), isFalse);
+    });
+  });
+}

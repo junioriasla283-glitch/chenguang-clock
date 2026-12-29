@@ -1,0 +1,61 @@
+Weather background footage courtesy of Mixkit (https://mixkit.co),
+used under the Mixkit Free License (https://mixkit.co/license/).
+
+All clips below are 1920x1080, 30fps, H.264 (High profile), no audio,
+trimmed to 7.5s with a 0.7s head/tail crossfade so the loop is seamless.
+Only clips whose Mixkit page shows the Free License (1080p available)
+were used; Restricted-license clips were excluded.
+
+Pool layout: assets/weather/pool/<weather>_<n>.mp4
+13 weather types, 35 clips (2-3 per type, different scenes/compositions).
+
+  sun_1                  4645   Palm tree against a sunny blue sky
+  sun_2                 40647   Sunny meadow with trees and backlight
+  sun_3                  1709   Sunlight crossing the branches of trees
+
+  partly_cloudy_1         118   Cloudy sky with grey streaks over blue
+  partly_cloudy_2       51102   White clouds moving across a clear blue sky
+  partly_cloudy_3       26108   Blue sky background, clouds travelling in wind
+
+  overcast_1             2066   Clouds before a storm (grey overcast sky)
+  overcast_2            21576   Thick cloudy sky moving with the wind
+
+  light_rain_1           2846   Rain on a window (light rain)
+  light_rain_2           2206   Raindrops on green leaves
+  light_rain_3          18310   Tree leaves wet with rain
+
+  moderate_rain_1       22729   Gloomy forest during a rainy afternoon
+  moderate_rain_2        2716   Rain falling from the roof on a rainy day
+  moderate_rain_3        1751   Rain in a fountain, slow motion
+
+  heavy_rain_1          28087   Heavy rain on a dark screen
+  heavy_rain_2          18312   Rain falling on the water of a lake, close up
+
+  thunderstorm_1        15502   Thunderstorm across the night sky
+  thunderstorm_2         4422   Thunderstorm at night over a mountain ridge
+  thunderstorm_3         4423   Electrical storm in the mountains
+
+  snow_1                 3352   Snow falling in a pine forest
+  snow_2                 3323   Snowing on the streets of Canada
+  snow_3                 3311   Pine branches in winter
+
+  fog_1                 22728   Foggy forest
+  fog_2                 50861   Spooky-looking forest in morning fog
+  fog_3                  4396   Fog on the heights of the snowy mountains
+
+  haze_1                20123   Kuala Lumpur city pollution (hazy skyline)
+  haze_2                49744   Aerial natural landscape with haze
+
+  wind_1                32677   Wind moving trees / reeds
+  wind_2                   95   Branches swaying in the wind
+  wind_3                 1611   Autumn maple leaves moved by the wind
+
+  clear_night_1         30316   Flight through clouds towards the full moon
+  clear_night_2          1704   Night sky with stars at a calm lake, time lapse
+  clear_night_3          4124   Many stars in the night sky
+
+  partly_cloudy_night_1 15711   Night clouds over a city at blue hour
+  partly_cloudy_night_2  3147   Clouds passing over the moon
+
+These files are bundled only as in-app clock wallpaper and must not be
+redistributed or sold as a standalone stock-media pack.

@@ -1,0 +1,24 @@
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+*.iml
+.idea/
+.vscode/
+
+# Android
+android/.gradle/
+android/local.properties
+android/key.properties
+android/app/build/
+*.jks
+*.keystore
+
+# 本地私密配置
+.env
+secrets/
+
+# 作者微信名片，仅本地构建使用，不进公开仓库
+assets/images/author_qr.png

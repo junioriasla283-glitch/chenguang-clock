@@ -1,0 +1,247 @@
+{
+ "version": 1,
+ "metric": "perceptual_luma_0_1_on_32x18_gray_center_band",
+ "lightThreshold": 0.5,
+ "clips": {
+  "clear_night_1": {
+   "center": 0.116,
+   "top": 0.048,
+   "bottom": 0.14,
+   "all": 0.106
+  },
+  "clear_night_2": {
+   "center": 0.379,
+   "top": 0.252,
+   "bottom": 0.162,
+   "all": 0.311
+  },
+  "clear_night_3": {
+   "center": 0.183,
+   "top": 0.145,
+   "bottom": 0.044,
+   "all": 0.146
+  },
+  "fog_1": {
+   "center": 0.14,
+   "top": 0.228,
+   "bottom": 0.084,
+   "all": 0.146
+  },
+  "fog_2": {
+   "center": 0.616,
+   "top": 0.504,
+   "bottom": 0.411,
+   "all": 0.557
+  },
+  "fog_3": {
+   "center": 0.566,
+   "top": 0.341,
+   "bottom": 0.716,
+   "all": 0.552
+  },
+  "haze_1": {
+   "center": 0.422,
+   "top": 0.687,
+   "bottom": 0.24,
+   "all": 0.438
+  },
+  "haze_2": {
+   "center": 0.529,
+   "top": 0.863,
+   "bottom": 0.345,
+   "all": 0.56
+  },
+  "heavy_rain_1": {
+   "center": 0.114,
+   "top": 0.125,
+   "bottom": 0.106,
+   "all": 0.114
+  },
+  "heavy_rain_2": {
+   "center": 0.479,
+   "top": 0.411,
+   "bottom": 0.36,
+   "all": 0.443
+  },
+  "light_rain_1": {
+   "center": 0.487,
+   "top": 0.372,
+   "bottom": 0.372,
+   "all": 0.437
+  },
+  "light_rain_2": {
+   "center": 0.388,
+   "top": 0.4,
+   "bottom": 0.376,
+   "all": 0.388
+  },
+  "light_rain_3": {
+   "center": 0.334,
+   "top": 0.361,
+   "bottom": 0.277,
+   "all": 0.33
+  },
+  "moderate_rain_1": {
+   "center": 0.238,
+   "top": 0.288,
+   "bottom": 0.22,
+   "all": 0.243
+  },
+  "moderate_rain_2": {
+   "center": 0.275,
+   "top": 0.325,
+   "bottom": 0.246,
+   "all": 0.277
+  },
+  "moderate_rain_3": {
+   "center": 0.625,
+   "top": 0.609,
+   "bottom": 0.657,
+   "all": 0.626
+  },
+  "overcast_1": {
+   "center": 0.525,
+   "top": 0.449,
+   "bottom": 0.428,
+   "all": 0.489
+  },
+  "overcast_2": {
+   "center": 0.394,
+   "top": 0.386,
+   "bottom": 0.378,
+   "all": 0.39
+  },
+  "partly_cloudy_1": {
+   "center": 0.472,
+   "top": 0.432,
+   "bottom": 0.408,
+   "all": 0.452
+  },
+  "partly_cloudy_2": {
+   "center": 0.721,
+   "top": 0.518,
+   "bottom": 0.642,
+   "all": 0.663
+  },
+  "partly_cloudy_3": {
+   "center": 0.407,
+   "top": 0.431,
+   "bottom": 0.435,
+   "all": 0.421
+  },
+  "partly_cloudy_night_1": {
+   "center": 0.127,
+   "top": 0.418,
+   "bottom": 0.042,
+   "all": 0.172
+  },
+  "partly_cloudy_night_2": {
+   "center": 0.193,
+   "top": 0.211,
+   "bottom": 0.173,
+   "all": 0.192
+  },
+  "partly_cloudy_night_3": {
+   "center": 0.161,
+   "top": 0.124,
+   "bottom": 0.161,
+   "all": 0.149
+  },
+  "partly_cloudy_night_4": {
+   "center": 0.141,
+   "top": 0.1,
+   "bottom": 0.009,
+   "all": 0.083
+  },
+  "partly_cloudy_night_5": {
+   "center": 0.185,
+   "top": 0.155,
+   "bottom": 0.146,
+   "all": 0.162
+  },
+  "snow_1": {
+   "center": 0.393,
+   "top": 0.46,
+   "bottom": 0.246,
+   "all": 0.376
+  },
+  "snow_2": {
+   "center": 0.367,
+   "top": 0.693,
+   "bottom": 0.47,
+   "all": 0.449
+  },
+  "snow_3": {
+   "center": 0.465,
+   "top": 0.604,
+   "bottom": 0.356,
+   "all": 0.472
+  },
+  "sun_1": {
+   "center": 0.353,
+   "top": 0.285,
+   "bottom": 0.442,
+   "all": 0.356
+  },
+  "sun_2": {
+   "center": 0.411,
+   "top": 0.209,
+   "bottom": 0.234,
+   "all": 0.329
+  },
+  "sun_3": {
+   "center": 0.389,
+   "top": 0.222,
+   "bottom": 0.213,
+   "all": 0.32
+  },
+  "thunderstorm_1": {
+   "center": 0.199,
+   "top": 0.294,
+   "bottom": 0.068,
+   "all": 0.192
+  },
+  "thunderstorm_2": {
+   "center": 0.11,
+   "top": 0.088,
+   "bottom": 0.05,
+   "all": 0.093
+  },
+  "thunderstorm_3": {
+   "center": 0.138,
+   "top": 0.081,
+   "bottom": 0.036,
+   "all": 0.104
+  },
+  "wind_1": {
+   "center": 0.473,
+   "top": 0.596,
+   "bottom": 0.335,
+   "all": 0.467
+  },
+  "wind_2": {
+   "center": 0.332,
+   "top": 0.356,
+   "bottom": 0.27,
+   "all": 0.324
+  },
+  "wind_3": {
+   "center": 0.45,
+   "top": 0.396,
+   "bottom": 0.527,
+   "all": 0.455
+  },
+  "sun_4": {
+   "center": 0.669,
+   "top": 0.63,
+   "bottom": 0.672,
+   "all": 0.657
+  },
+  "sun_5": {
+   "center": 0.342,
+   "top": 0.457,
+   "bottom": 0.381,
+   "all": 0.393
+  }
+ }
+}

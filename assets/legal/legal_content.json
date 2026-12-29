@@ -1,0 +1,542 @@
+{
+  "appName": {
+    "zh": "辰光时钟",
+    "zh_hant": "辰光時鐘",
+    "en": "Chenguang Clock"
+  },
+  "email": "1531158512@qq.com",
+  "updated": "2026-12-27",
+  "docs": {
+    "privacy": {
+      "zh": {
+        "title": "隐私政策",
+        "intro": "辰光时钟（以下简称“本应用”，包名 com.chenguang.clock）是一款提供时钟、闹钟、倒计时、天气展示和灾害预警转播的个人开发工具。本应用不提供注册登录，不设置自有服务器账号体系，也不含广告 SDK。我们尽量只收集实现功能所必需的信息。请在使用联网功能前完整阅读本政策。",
+        "sections": [
+          {
+            "h": "一、我们处理的信息",
+            "p": [
+              "1. 城市与位置信息：当你主动使用“定位当前城市”、自动定位天气或附近预警功能时，本应用会申请系统“大致位置”权限，并获取城市级经纬度。坐标通常只精确到城市或区县，不用于追踪你的精确行动轨迹。拒绝定位权限后，你仍可手动搜索并选择城市。",
+              "2. IP 粗略归属地：当系统定位不可用、被拒绝，或自动定位需要兜底时，本应用可能通过 IP 地理服务获得城市级位置。该过程会向对应服务提供商暴露你的网络 IP，用于判断所在城市。",
+              "3. 你选择的城市和设置：包括手动选择的城市、温度/天气单位、提醒时间、壁纸、语音和时钟偏好等。这些数据通过系统本地存储保存在你的设备上，不会上传到本应用自有服务器，因为本应用没有这类业务服务器。",
+              "4. 诊断日志：应用运行日志、错误堆栈和版本信息默认只保存在本机，不做后台自动上传。只有当你主动点击“发送诊断信息”把文件分享给开发者，或主动点击“一键上传日志”时，相关内容才会离开设备并传输到开发者的日志存储（腾讯云 COS）用于排查故障；上传内容为诊断文本，包含应用版本、系统信息、运行日志和一个随机生成的匿名编号，不包含天气缓存、壁纸、定位坐标或你手动选择的文件。",
+              "5. 语音播报内容：语音播报优先使用设备自带语音引擎。若设备缺少可用语音引擎且你开启了在线语音兜底，播报所需的时间、日期、城市或天气短句可能被发送至第三方语音服务。本应用不使用麦克风录音，也不收集你的声纹。"
+            ],
+            "items": []
+          },
+          {
+            "h": "二、信息使用目的",
+            "p": [
+              "位置、城市和天气请求仅用于：查询实况天气、7 日预报、气象灾害预警、按地区展示预警，以及在网络对时时选择较近的服务节点。",
+              "本地设置仅用于记住你的偏好；诊断日志仅用于排查闪退、接口失败和显示异常。我们不会将上述信息用于广告画像、精准营销或向无关第三方出售。"
+            ],
+            "items": []
+          },
+          {
+            "h": "三、系统权限",
+            "p": [
+              "网络权限：用于天气、预警、城市搜索、网络对时、天气素材下载和可选在线语音。",
+              "大致位置权限：仅在你主动使用定位功能（例如打开“自动定位”开关，并在应用内用途说明中选择允许）时由系统弹窗申请；启动和后台自动刷新不会主动弹出系统定位授权。你可以随时在系统设置中撤销。",
+              "网络状态与唤醒锁：用于判断网络可用性，以及在时钟常亮时保持屏幕显示，不用于后台定位或读取其他应用。",
+              "本应用不申请通讯录、短信、相机、麦克风、日历、存储全盘读取等与核心时钟功能无关的权限。自定义壁纸通过系统文件选择器由你主动选择。"
+            ],
+            "items": []
+          },
+          {
+            "h": "四、第三方服务与共享清单",
+            "p": [
+              "本应用的天气、定位兜底、对时和素材能力由以下第三方服务提供。调用时，对方可能获得你的 IP、请求时间、城市或经纬度等必要信息："
+            ],
+            "items": [
+              "中国气象局 weather.cma.cn：城市搜索、公众预报、气象灾害预警信息；预警正文和发布时间以气象主管机构官方内容为准。",
+              "UAPI uapis.cn：天气数据及可能的 IP 归属地查询。",
+              "Open-Meteo（api.open-meteo.com、geocoding-api.open-meteo.com）：天气预报、城市地理编码。",
+              "挪威气象研究所 MET Norway（api.met.no）：备用天气数据源。",
+              "ipwho.is 与 get.geojs.io：IP 城市级粗略定位兜底。",
+              "腾讯云对象存储 COS（oled-clock-media-1567795587.cos.ap-guangzhou.myqcloud.com）：下载随天气变化展示的视频/图片素材和素材清单，以及拉取应用更新所需的版本清单。",
+              "Gitee（gitee.com 及其文件下载域名）：仅在你选择安装新版本时，提供安装包文件的下载。",
+              "NTP 时间服务（如 ntp.aliyun.com、ntp.tencent.com、cn.pool.ntp.org 等）：网络时间校准；该过程不携带你的姓名或账号。",
+              "可选在线语音服务（百度翻译语音、有道词典语音、Google TTS）：仅在系统语音不可用且在线兜底开启时，用于合成播报语音。",
+              "客户端开源组件：应用使用 Geolocator（系统定位）、Flutter TTS（系统语音）、video_player 与 audioplayers（音视频播放）、wakelock_plus（屏幕常亮）、battery_plus（电量显示）、screen_brightness（亮度）、file_picker（壁纸选择）、url_launcher（拉起系统邮件反馈）、share_plus（调起系统分享面板，把你自己选择发送的诊断文件交给接收方）、shared_preferences 与 path_provider（本地存储）等开源组件。这些组件主要在本机调用系统能力，本身不用于广告、统计或用户画像；涉及联网的行为以上述服务清单为准。",
+              "数据出境：Open-Meteo、MET Norway、Google 语音及部分境外 NTP 节点的服务器位于中国大陆境外。调用这些服务时，你的网络 IP、城市级位置或语音文本可能被传输至境外服务方，仅用于天气查询、时间校准或语音合成，不用于其他目的。"
+            ]
+          },
+          {
+            "h": "五、信息存储、保留与删除",
+            "p": [
+              "城市、坐标、设置、壁纸索引和本地缓存保存在应用私有存储或系统本地偏好中。卸载应用或在系统设置中清除应用数据，通常会删除这些本地信息。",
+              "天气和素材缓存会按存储策略自动覆盖或清理；诊断日志保留在本机，直到你导出、主动上传、清除应用数据或卸载。你主动上传的日志保留在开发者日志存储中，仅用于故障排查。",
+              "第三方服务对其收到的 IP 和请求信息按其自身隐私政策和法律法规保留，本应用无法代替其作出删除承诺。"
+            ],
+            "items": []
+          },
+          {
+            "h": "六、你的选择与权利",
+            "p": [
+              "你可以拒绝位置权限并手动选择城市；可以关闭天气、预警、自动定位、网络对时、在线语音兜底和天气素材下载。",
+              "首次启动选择“不同意，仅用基础时钟”后，天气、预警、定位城市、网络对时和在线素材请求不会启动；时钟、闹钟、倒计时、秒表等本地功能仍可使用。",
+              "你可以在“设置—通用—应用信息与合规”中查看本政策、用户协议，或撤回隐私同意。撤回后联网功能停止，已保存在本机的设置不会立即删除。",
+              "如需查询、更正、删除由本应用保存在本机的信息，可直接在应用内修改，或通过清除应用数据/卸载完成。若你曾主动发送或上传诊断日志给开发者，可通过反馈邮箱联系删除相关内容（上传日志的编号会在上传成功提示中显示）。"
+            ],
+            "items": []
+          },
+          {
+            "h": "七、未成年人保护",
+            "p": [
+              "本应用是通用时钟工具，不要求注册，也不提供社交、内容发布、直播或消费功能。若你是未满 14 周岁的未成年人，请在监护人的指导和同意下使用定位、联网天气、预警与在线语音功能。",
+              "监护人可随时关闭定位、天气、预警、在线语音等权限或开关，也可以通过清除应用数据或卸载本应用停止相关信息处理；如对未成年人信息有疑问，可通过本政策末尾邮箱联系我们。"
+            ],
+            "items": []
+          },
+          {
+            "h": "八、安全措施",
+            "p": [
+              "本应用尽量采用最小权限、城市级位置和本地存储。但互联网传输不存在绝对安全，请勿在反馈邮件中发送身份证号、银行卡号、精确住址等与故障无关的敏感信息。"
+            ],
+            "items": []
+          },
+          {
+            "h": "九、政策更新与版本",
+            "p": [
+              "当前版本：v4，更新日期：2026-12-27。当功能、第三方服务、权限或法律法规发生变化时，本政策会更新，并在应用内或商店说明中提示。",
+              "涉及信息类型、使用目的、第三方共享或同意方式等重大变更时，我们会通过应用内隐私提示重新征得你的同意；你也可以随时在“设置—通用—应用信息与合规”中撤回同意。",
+              "本政策与用户协议以简体中文版本为准；繁体中文、英文等译文仅供理解参考，如不同语言版本存在歧义，以简体中文版本为准。"
+            ],
+            "items": []
+          },
+          {
+            "h": "十、联系开发者",
+            "p": [
+              "如对本政策或个人信息处理有疑问，可发送邮件至 1531158512@qq.com。邮件中请注明应用名称“辰光时钟”和问题类型。"
+            ],
+            "items": []
+          },
+          {
+            "h": "十一、应用更新",
+            "p": [
+              "本应用提供应用内更新。检查更新时，会向腾讯云对象存储请求一份版本清单；发现新版本时，安装包由 Gitee（gitee.com）提供下载。这两个过程会向对应服务方暴露你的网络 IP、请求时间和应用版本号，不涉及你的位置、账号或其他个人信息。",
+              "更新检查在应用启动后自动进行一次，你也可以在“设置—通用”中关闭自动检查，改用手动检查。安装包会校验文件大小与 SHA-256 摘要后才提示安装；是否安装由你自己决定。",
+              "更新只在你本人操作下发生，本应用不会在后台静默安装任何程序。"
+            ],
+            "items": []
+          }
+        ]
+      },
+      "zh_hant": {
+        "title": "隱私政策",
+        "intro": "辰光時鐘（以下簡稱“本應用”，包名 com.chenguang.clock）是一款提供時鐘、鬧鐘、倒計時、天氣展示和災害預警轉播的個人開發工具。本應用不提供註冊登錄，不設置自有服務器賬號體系，也不含廣告 SDK。我們儘量只收集實現功能所必需的信息。請在使用聯網功能前完整閱讀本政策。",
+        "sections": [
+          {
+            "h": "一、我們處理的信息",
+            "p": [
+              "1. 城市與位置信息：當你主動使用“定位當前城市”、自動定位天氣或附近預警功能時，本應用會申請系統“大致位置”權限，並獲取城市級經緯度。座標通常只精確到城市或區縣，不用於追蹤你的精確行動軌跡。拒絕定位權限後，你仍可手動搜索並選擇城市。",
+              "2. IP 粗略歸屬地：當系統定位不可用、被拒絕，或自動定位需要兜底時，本應用可能通過 IP 地理服務獲得城市級位置。該過程會向對應服務提供商暴露你的網絡 IP，用於判斷所在城市。",
+              "3. 你選擇的城市和設置：包括手動選擇的城市、溫度/天氣單位、提醒時間、壁紙、語音和時鐘偏好等。這些數據通過系統本地存儲保存在你的設備上，不會上傳到本應用自有服務器，因爲本應用沒有這類業務服務器。",
+              "4. 診斷日誌：應用運行日誌、錯誤堆棧和版本信息只保存在本機。你主動點擊“導出診斷”或複製日誌併發送給開發者時，相關內容纔會離開設備。",
+              "5. 語音播報內容：語音播報優先使用設備自帶語音引擎。若設備缺少可用語音引擎且你開啓了在線語音兜底，播報所需的時間、日期、城市或天氣短句可能被髮送至第三方語音服務。本應用不使用麥克風錄音，也不收集你的聲紋。"
+            ],
+            "items": []
+          },
+          {
+            "h": "二、信息使用目的",
+            "p": [
+              "位置、城市和天氣請求僅用於：查詢實況天氣、7 日預報、氣象災害預警、按地區展示預警，以及在網絡對時時選擇較近的服務節點。",
+              "本地設置僅用於記住你的偏好；診斷日誌僅用於排查閃退、接口失敗和顯示異常。我們不會將上述信息用於廣告畫像、精準營銷或向無關第三方出售。"
+            ],
+            "items": []
+          },
+          {
+            "h": "三、系統權限",
+            "p": [
+              "網絡權限：用於天氣、預警、城市搜索、網絡對時、天氣素材下載和可選在線語音。",
+              "大致位置權限：僅在你主動使用定位功能（例如打開“自動定位”開關，並在應用內用途說明中選擇允許）時由系統彈窗申請；啓動和後臺自動刷新不會主動彈出系統定位授權。你可以隨時在系統設置中撤銷。",
+              "網絡狀態與喚醒鎖：用於判斷網絡可用性，以及在時鐘常亮時保持屏幕顯示，不用於後臺定位或讀取其他應用。",
+              "本應用不申請通訊錄、短信、相機、麥克風、日曆、存儲全盤讀取等與核心時鐘功能無關的權限。自定義壁紙通過系統文件選擇器由你主動選擇。"
+            ],
+            "items": []
+          },
+          {
+            "h": "四、第三方服務與共享清單",
+            "p": [
+              "本應用的天氣、定位兜底、對時和素材能力由以下第三方服務提供。調用時，對方可能獲得你的 IP、請求時間、城市或經緯度等必要信息："
+            ],
+            "items": [
+              "中國氣象局 weather.cma.cn：城市搜索、公衆預報、氣象災害預警信息；預警正文和發佈時間以氣象主管機構官方內容爲準。",
+              "UAPI uapis.cn：天氣數據及可能的 IP 歸屬地查詢。",
+              "Open-Meteo（api.open-meteo.com、geocoding-api.open-meteo.com）：天氣預報、城市地理編碼。",
+              "挪威氣象研究所 MET Norway（api.met.no）：備用天氣數據源。",
+              "ipwho.is 與 get.geojs.io：IP 城市級粗略定位兜底。",
+              "騰訊雲對象存儲 COS（oled-clock-media-1567795587.cos.ap-guangzhou.myqcloud.com）：下載隨天氣變化展示的視頻/圖片素材和素材清單，以及拉取應用更新所需的版本清單。",
+              "Gitee（gitee.com 及其文件下載域名）：僅在你選擇安裝新版本時，提供安裝包文件的下載。",
+              "NTP 時間服務（如 ntp.aliyun.com、ntp.tencent.com、cn.pool.ntp.org 等）：網絡時間校準；該過程不攜帶你的姓名或賬號。",
+              "可選在線語音服務（百度翻譯語音、有道詞典語音、Google TTS）：僅在系統語音不可用且在線兜底開啓時，用於合成播報語音。",
+              "客戶端開源組件：應用使用 Geolocator（系統定位）、Flutter TTS（系統語音）、video_player 與 audioplayers（音視頻播放）、wakelock_plus（屏幕常亮）、battery_plus（電量顯示）、screen_brightness（亮度）、file_picker（壁紙選擇）、url_launcher（拉起系統郵件反饋）、share_plus（調起系統分享面板，把你自己選擇發送的診斷文件交給接收方）、shared_preferences 與 path_provider（本地存儲）等開源組件。這些組件主要在本機調用系統能力，本身不用於廣告、統計或用戶畫像；涉及聯網的行爲以上述服務清單爲準。",
+              "數據出境：Open-Meteo、MET Norway、Google 語音及部分境外 NTP 節點的服務器位於中國大陸境外。調用這些服務時，你的網絡 IP、城市級位置或語音文本可能被傳輸至境外服務方，僅用於天氣查詢、時間校準或語音合成，不用於其他目的。"
+            ]
+          },
+          {
+            "h": "五、信息存儲、保留與刪除",
+            "p": [
+              "城市、座標、設置、壁紙索引和本地緩存保存在應用私有存儲或系統本地偏好中。卸載應用或在系統設置中清除應用數據，通常會刪除這些本地信息。",
+              "天氣和素材緩存會按存儲策略自動覆蓋或清理；診斷日誌保留在本機，直到你導出、清除應用數據或卸載。",
+              "第三方服務對其收到的 IP 和請求信息按其自身隱私政策和法律法規保留，本應用無法代替其作出刪除承諾。"
+            ],
+            "items": []
+          },
+          {
+            "h": "六、你的選擇與權利",
+            "p": [
+              "你可以拒絕位置權限並手動選擇城市；可以關閉天氣、預警、自動定位、網絡對時、在線語音兜底和天氣素材下載。",
+              "首次啓動選擇“不同意，僅用基礎時鐘”後，天氣、預警、定位城市、網絡對時和在線素材請求不會啓動；時鐘、鬧鐘、倒計時、秒錶等本地功能仍可使用。",
+              "你可以在“設置—通用—應用信息與合規”中查看本政策、用戶協議，或撤回隱私同意。撤回後聯網功能停止，已保存在本機的設置不會立即刪除。",
+              "如需查詢、更正、刪除由本應用保存在本機的信息，可直接在應用內修改，或通過清除應用數據/卸載完成。若你曾主動發送診斷日誌給開發者，可通過反饋郵箱聯繫刪除郵件中的相關內容。"
+            ],
+            "items": []
+          },
+          {
+            "h": "七、未成年人保護",
+            "p": [
+              "本應用是通用時鐘工具，不要求註冊，也不提供社交、內容發佈、直播或消費功能。若你是未滿 14 週歲的未成年人，請在監護人的指導和同意下使用定位、聯網天氣、預警與在線語音功能。",
+              "監護人可隨時關閉定位、天氣、預警、在線語音等權限或開關，也可以通過清除應用數據或卸載本應用停止相關信息處理；如對未成年人信息有疑問，可通過本政策末尾郵箱聯繫我們。"
+            ],
+            "items": []
+          },
+          {
+            "h": "八、安全措施",
+            "p": [
+              "本應用盡量採用最小權限、城市級位置和本地存儲。但互聯網傳輸不存在絕對安全，請勿在反饋郵件中發送身份證號、銀行卡號、精確住址等與故障無關的敏感信息。"
+            ],
+            "items": []
+          },
+          {
+            "h": "九、政策更新與版本",
+            "p": [
+              "當前版本：v4，更新日期：2026-12-27。當功能、第三方服務、權限或法律法規發生變化時，本政策會更新，並在應用內或商店說明中提示。",
+              "涉及信息類型、使用目的、第三方共享或同意方式等重大變更時，我們會通過應用內隱私提示重新徵得你的同意；你也可以隨時在“設置—通用—應用信息與合規”中撤回同意。",
+              "本政策與用戶協議以簡體中文版本爲準；繁體中文、英文等譯文僅供理解參考，如不同語言版本存在歧義，以簡體中文版本爲準。"
+            ],
+            "items": []
+          },
+          {
+            "h": "十、聯繫開發者",
+            "p": [
+              "如對本政策或個人信息處理有疑問，可發送郵件至 1531158512@qq.com。郵件中請註明應用名稱“辰光時鐘”和問題類型。"
+            ],
+            "items": []
+          },
+          {
+            "h": "十一、應用更新",
+            "p": [
+              "本應用提供應用內更新。檢查更新時，會向騰訊雲對象存儲請求一份版本清單；發現新版本時，安裝包由 Gitee（gitee.com）提供下載。這兩個過程會向對應服務方暴露你的網絡 IP、請求時間和應用版本號，不涉及你的位置、賬號或其他個人信息。",
+              "更新檢查在應用啓動後自動進行一次，你也可以在“設置—通用”中關閉自動檢查，改用手動檢查。安裝包會校驗文件大小與 SHA-256 摘要後才提示安裝；是否安裝由你自己決定。",
+              "更新只在你本人操作下發生，本應用不會在後臺靜默安裝任何程序。"
+            ],
+            "items": []
+          }
+        ]
+      },
+      "en": {
+        "title": "Privacy Policy",
+        "intro": "Chenguang Clock (package: com.chenguang.clock) is a personal clock, alarm, countdown, weather display, and official weather-alert relay app. It has no account system, no login, and no advertising SDK. We process only information needed for the features you choose. Please read this policy before using network features.",
+        "sections": [
+          {
+            "h": "1. Information we process",
+            "p": [
+              "City and location: coarse location is requested only when you actively use location-based weather or nearby alerts. You may always choose a city manually.",
+              "IP-based approximate location: if device location is unavailable or denied, an IP geolocation provider may estimate a city-level location. Your network IP is exposed to that provider.",
+              "Selected city and preferences: city, coordinates, alarms, wallpaper, voice, clock and weather settings are stored locally on your device.",
+              "Diagnostic logs: logs, errors and version information remain on the device unless you explicitly export or copy them to the developer.",
+              "Speech content: announcements use the device speech engine. If online fallback is enabled and no local engine is available, short time/date/city/weather text may be sent to a third-party TTS provider. The app does not record microphone audio or voiceprints."
+            ],
+            "items": []
+          },
+          {
+            "h": "2. Purposes",
+            "p": [
+              "Location and city data are used only for current weather, forecasts, alerts, regional alert display, and selecting nearby time-sync endpoints. Local settings remember your choices; logs help diagnose crashes and interface/network failures. We do not use them for advertising profiles or sell them to unrelated parties."
+            ],
+            "items": []
+          },
+          {
+            "h": "3. Permissions",
+            "p": [
+              "Internet: weather, alerts, city search, time sync, weather media and optional online speech.",
+              "Coarse location: requested by the system only when you actively use a location feature (for example enabling auto-locate and confirming the in-app explanation). Automatic startup and background refreshes do not proactively show the system permission dialog. Revocable in system settings.",
+              "Network state and wake lock: connectivity checks and keeping the clock screen awake. No background location, contacts, SMS, camera, microphone, or full storage access is requested. Custom wallpapers are selected through the system file picker."
+            ],
+            "items": []
+          },
+          {
+            "h": "4. Third-party services and SDKs",
+            "p": [
+              "Depending on enabled features, requests may be sent to: China Meteorological Administration (weather.cma.cn); UAPI (uapis.cn); Open-Meteo and its geocoding API; MET Norway; ipwho.is and get.geojs.io for IP geolocation; Tencent Cloud COS for weather media and for the in-app update manifest; Gitee (gitee.com) for update package downloads when you choose to install a new version; public NTP services; and optional Baidu/Youdao/Google speech endpoints. These providers may process IP address, request time, city or coordinates under their own policies.",
+              "Open-source client components: Geolocator (system location), Flutter TTS (system speech), video_player and audioplayers (media playback), wakelock_plus (keep screen on), battery_plus (battery level), screen_brightness (brightness), file_picker (wallpaper picking), url_launcher (opening the system mail composer for feedback), share_plus (opening the system share sheet for diagnostic files you choose to send), shared_preferences and path_provider (local storage). These components mainly call system capabilities on-device and are not used for advertising, tracking or profiling; network behavior is covered by the service list above.",
+              "Cross-border transfer: servers of Open-Meteo, MET Norway, Google Speech and some NTP nodes are located outside the Chinese mainland. When called, your IP address, city-level location or speech text may be transmitted to overseas providers solely for weather lookup, time synchronization or speech synthesis."
+            ],
+            "items": []
+          },
+          {
+            "h": "5. Storage and deletion",
+            "p": [
+              "Preferences, selected city, cached weather and media are stored in app-private local storage. Uninstalling the app or clearing app data removes them. Third-party providers retain request data according to their own legal obligations and policies."
+            ],
+            "items": []
+          },
+          {
+            "h": "6. Your choices",
+            "p": [
+              "You may deny location and choose a city manually, or disable weather, alerts, auto-location, time sync, online speech fallback and media downloads. In basic mode after declining consent, network weather, alert, location, time-sync and media requests are not started while local clock and alarm features remain available. Consent can be viewed or withdrawn in Settings. Clearing app data or uninstalling removes local data."
+            ],
+            "items": []
+          },
+          {
+            "h": "7. Children",
+            "p": [
+              "This is a general clock utility without accounts, social publishing, live streaming or purchases. If you are under 14, please use location, online weather, alerts and online speech under a guardian's guidance and consent.",
+              "Guardians may disable location, weather, alerts or online speech, or clear app data / uninstall the app to stop related processing. Questions about minors' information can be sent to the contact email below."
+            ],
+            "items": []
+          },
+          {
+            "h": "8. Security",
+            "p": [
+              "We use coarse location, local storage and least-privilege permissions where practical. No internet transmission is perfectly secure; please do not send unrelated sensitive identity or financial information in support emails."
+            ],
+            "items": []
+          },
+          {
+            "h": "9. Changes and version",
+            "p": [
+              "Current version: v4, updated 2026-12-27. This policy may be updated when features, providers, permissions or legal requirements change; updates will be shown in the app or release notes.",
+              "For material changes to data types, purposes, third-party sharing or consent methods, we will ask for your consent again through an in-app prompt. Consent can also be withdrawn at any time in Settings.",
+              "The Simplified Chinese version is the authoritative version. Traditional Chinese and English translations are for convenience only; in case of ambiguity, the Simplified Chinese text prevails."
+            ],
+            "items": []
+          },
+          {
+            "h": "10. Contact",
+            "p": [
+              "For privacy questions, contact 1531158512@qq.com and include the app name Chenguang Clock."
+            ],
+            "items": []
+          },
+          {
+            "h": "11. App updates",
+            "p": [
+              "The app can check for updates. When it does, a version manifest is requested from Tencent Cloud COS, and the installer package is downloaded from Gitee (gitee.com) if a newer version exists. These requests expose your network IP, request time and app version to those providers, but not your location, account or other personal information.",
+              "The check runs once after startup and can be turned off in Settings, where a manual check remains available. The package is verified against its expected size and SHA-256 digest before installation is offered; installing is always your decision. The app never silently installs anything in the background."
+            ],
+            "items": []
+          }
+        ]
+      }
+    },
+    "terms": {
+      "zh": {
+        "title": "用户协议",
+        "intro": "欢迎使用辰光时钟。本协议是你与本应用个人开发者之间就下载、安装和使用本应用所订立的约定。你点击同意、安装或使用本应用，即表示已阅读并接受本协议；如不同意，可停止安装或使用。",
+        "sections": [
+          {
+            "h": "一、服务内容",
+            "p": [
+              "本应用提供本地时钟、日期农历、闹钟、倒计时、秒表、世界时钟、语音播报、天气展示、气象灾害预警转播、动态壁纸和相关个性化设置。",
+              "本应用不提供账号注册、云同步、社交、交易或内容发布服务。部分功能依赖网络、系统定位、系统语音引擎或第三方服务，可能因网络、接口调整、系统版本或设备限制而不可用。",
+              "闹钟、整点报时和语音提醒依赖本应用在前台或后台保活运行；本版本暂不提供关机闹钟、应用被强制停止后的系统级闹钟和通知栏闹钟。请将设备保持开机并允许本应用运行，重要事项请同时使用系统闹钟，避免因省电策略或清理后台导致未提醒。"
+            ],
+            "items": []
+          },
+          {
+            "h": "二、天气与预警特别提示",
+            "p": [
+              "本应用仅展示、转载气象主管机构所属气象台站及合法天气数据源提供的信息，不自行制作、生成或改写公众预报和灾害预警结论。",
+              "天气数据、预报、预警、语音播报和界面提醒可能存在延迟、缓存、接口故障或设备静音等情况，不能替代气象台官方发布、应急广播、政府通知或你的独立判断。遇到暴雨、台风、雷电、高温、寒潮等灾害天气，请以当地气象台、应急管理部门和官方渠道发布的最新预警为准，并及时采取避险措施。",
+              "不得利用本应用从事违反气象信息发布管理规定的行为，不得将官方预警篡改后作为自己的预报或预警对外发布。"
+            ],
+            "items": []
+          },
+          {
+            "h": "三、使用规范",
+            "p": [
+              "你可以在自己的手机、平板等设备上为个人使用目的安装和运行本应用。未经书面许可，不得对本应用进行反向工程、破解签名、批量抓取接口、恶意攻击，或将本应用用于违法违规用途。",
+              "你选择的自定义壁纸、音频或其他文件应来自合法来源，且不侵犯他人肖像权、著作权、隐私权等权利。相关文件仅保存在你的设备本地，由你自行负责。"
+            ],
+            "items": []
+          },
+          {
+            "h": "四、知识产权",
+            "p": [
+              "本应用的界面设计、程序代码、内置素材和文案，除法律另有规定或第三方权利保留外，归开发者或相应权利人所有。未经许可，不得复制、售卖、冒充官方版本或用于商业分发。"
+            ],
+            "items": []
+          },
+          {
+            "h": "五、第三方服务",
+            "p": [
+              "本应用可能调用中国气象局、Open-Meteo、MET Norway、IP 地理服务、腾讯云 COS、NTP 服务及语音合成服务等第三方接口。第三方服务的可用性、准确性、收费和隐私处理由对应服务方负责。"
+            ],
+            "items": []
+          },
+          {
+            "h": "六、免责声明",
+            "p": [
+              "本应用按“现状”提供，在法律允许的最大范围内，不对不间断运行、数据绝对准确、预警及时送达或特定设备兼容性作出明示或默示担保。",
+              "因不可抗力、网络故障、系统限制、第三方接口变更、用户未授权权限、设备省电策略或用户误操作导致的时间偏差、闹钟未响、天气未更新、素材无法下载或数据丢失，开发者不承担间接损失或预期利益损失，但不排除法律不允许排除的责任。"
+            ],
+            "items": []
+          },
+          {
+            "h": "七、协议变更与终止",
+            "p": [
+              "功能更新可能导致部分旧功能调整或停止。你可以随时停止使用并卸载本应用；卸载后本地数据通常会被清除。",
+              "若你违反本协议或法律法规，开发者有权停止提供相关版本或服务。"
+            ],
+            "items": []
+          },
+          {
+            "h": "八、法律适用与联系",
+            "p": [
+              "本协议的订立、解释和争议解决适用中华人民共和国大陆地区法律。如发生争议，双方应先友好协商；协商不成的，可依法向有管辖权的人民法院提起诉讼。",
+              "联系邮箱：1531158512@qq.com。",
+              "本协议以简体中文版本为准；其他语言译文仅供参考，如有歧义以简体中文为准。"
+            ],
+            "items": []
+          }
+        ]
+      },
+      "zh_hant": {
+        "title": "用戶協議",
+        "intro": "歡迎使用辰光時鐘。本協議是你與本應用個人開發者之間就下載、安裝和使用本應用所訂立的約定。你點擊同意、安裝或使用本應用，即表示已閱讀並接受本協議；如不同意，可停止安裝或使用。",
+        "sections": [
+          {
+            "h": "一、服務內容",
+            "p": [
+              "本應用提供本地時鐘、日期農曆、鬧鐘、倒計時、秒錶、世界時鐘、語音播報、天氣展示、氣象災害預警轉播、動態壁紙和相關個性化設置。",
+              "本應用不提供賬號註冊、雲同步、社交、交易或內容發佈服務。部分功能依賴網絡、系統定位、系統語音引擎或第三方服務，可能因網絡、接口調整、系統版本或設備限制而不可用。",
+              "鬧鐘、整點報時和語音提醒依賴本應用在前臺或後臺保活運行；本版本暫不提供關機鬧鐘、應用被強制停止後的系統級鬧鐘和通知欄鬧鐘。請將設備保持開機並允許本應用運行，重要事項請同時使用系統鬧鐘，避免因省電策略或清理後臺導致未提醒。"
+            ],
+            "items": []
+          },
+          {
+            "h": "二、天氣與預警特別提示",
+            "p": [
+              "本應用僅展示、轉載氣象主管機構所屬氣象臺站及合法天氣數據源提供的信息，不自行製作、生成或改寫公衆預報和災害預警結論。",
+              "天氣數據、預報、預警、語音播報和界面提醒可能存在延遲、緩存、接口故障或設備靜音等情況，不能替代氣象臺官方發佈、應急廣播、政府通知或你的獨立判斷。遇到暴雨、颱風、雷電、高溫、寒潮等災害天氣，請以當地氣象臺、應急管理部門和官方渠道發佈的最新預警爲準，並及時採取避險措施。",
+              "不得利用本應用從事違反氣象信息發佈管理規定的行爲，不得將官方預警篡改後作爲自己的預報或預警對外發布。"
+            ],
+            "items": []
+          },
+          {
+            "h": "三、使用規範",
+            "p": [
+              "你可以在自己的手機、平板等設備上爲個人使用目的安裝和運行本應用。未經書面許可，不得對本應用進行反向工程、破解簽名、批量抓取接口、惡意攻擊，或將本應用用於違法違規用途。",
+              "你選擇的自定義壁紙、音頻或其他文件應來自合法來源，且不侵犯他人肖像權、著作權、隱私權等權利。相關文件僅保存在你的設備本地，由你自行負責。"
+            ],
+            "items": []
+          },
+          {
+            "h": "四、知識產權",
+            "p": [
+              "本應用的界面設計、程序代碼、內置素材和文案，除法律另有規定或第三方權利保留外，歸開發者或相應權利人所有。未經許可，不得複製、售賣、冒充官方版本或用於商業分發。"
+            ],
+            "items": []
+          },
+          {
+            "h": "五、第三方服務",
+            "p": [
+              "本應用可能調用中國氣象局、Open-Meteo、MET Norway、IP 地理服務、騰訊雲 COS、NTP 服務及語音合成服務等第三方接口。第三方服務的可用性、準確性、收費和隱私處理由對應服務方負責。"
+            ],
+            "items": []
+          },
+          {
+            "h": "六、免責聲明",
+            "p": [
+              "本應用按“現狀”提供，在法律允許的最大範圍內，不對不間斷運行、數據絕對準確、預警及時送達或特定設備兼容性作出明示或默示擔保。",
+              "因不可抗力、網絡故障、系統限制、第三方接口變更、用戶未授權權限、設備省電策略或用戶誤操作導致的時間偏差、鬧鐘未響、天氣未更新、素材無法下載或數據丟失，開發者不承擔間接損失或預期利益損失，但不排除法律不允許排除的責任。"
+            ],
+            "items": []
+          },
+          {
+            "h": "七、協議變更與終止",
+            "p": [
+              "功能更新可能導致部分舊功能調整或停止。你可以隨時停止使用並卸載本應用；卸載後本地數據通常會被清除。",
+              "若你違反本協議或法律法規，開發者有權停止提供相關版本或服務。"
+            ],
+            "items": []
+          },
+          {
+            "h": "八、法律適用與聯繫",
+            "p": [
+              "本協議的訂立、解釋和爭議解決適用中華人民共和國大陸地區法律。如發生爭議，雙方應先友好協商；協商不成的，可依法向有管轄權的人民法院提起訴訟。",
+              "聯繫郵箱：1531158512@qq.com。",
+              "本協議以簡體中文版本爲準；其他語言譯文僅供參考，如有歧義以簡體中文爲準。"
+            ],
+            "items": []
+          }
+        ]
+      },
+      "en": {
+        "title": "Terms of Use",
+        "intro": "These Terms govern your installation and use of Chenguang Clock. By installing or using the app, you agree to these Terms. If you do not agree, do not use the app.",
+        "sections": [
+          {
+            "h": "1. Service",
+            "p": [
+              "The app provides a local clock, calendar, alarms, countdown, stopwatch, world clock, speech announcements, weather display, official alert relay, wallpapers and related settings. It does not provide accounts, cloud sync, social publishing or transactions.",
+              "Alarms, hourly chimes and voice reminders rely on the app running in the foreground or being kept alive in the background. This version does not provide powered-off alarms, system-level alarms after the app is force-stopped, or notification alarms. Keep the device powered on and allow the app to run; for important schedules, also use the system alarm, as battery optimization or background cleanup may prevent reminders."
+            ],
+            "items": []
+          },
+          {
+            "h": "2. Weather and alerts",
+            "p": [
+              "Weather forecasts and alerts are reproduced from official meteorological stations and lawful data providers. The app does not create or rewrite official warnings. Data may be delayed, cached or unavailable. Do not rely on the app as the sole source for safety decisions; follow official meteorological and emergency-management instructions."
+            ],
+            "items": []
+          },
+          {
+            "h": "3. Acceptable use and local content",
+            "p": [
+              "You may run the app on your own devices for personal use. Do not reverse engineer, bypass signatures, abuse APIs, attack the service, or use the app for unlawful purposes. You are responsible for wallpapers and files you select and must ensure they do not infringe third-party rights."
+            ],
+            "items": []
+          },
+          {
+            "h": "4. Intellectual property",
+            "p": [
+              "The app code, interface, built-in copy and media belong to the developer or respective rights holders except where otherwise stated. Do not copy, sell, impersonate or commercially redistribute them without permission."
+            ],
+            "items": []
+          },
+          {
+            "h": "5. Third-party services",
+            "p": [
+              "Weather, geolocation, object storage, NTP and speech services are provided by third parties; their availability, accuracy and data handling are governed by their own terms and policies."
+            ],
+            "items": []
+          },
+          {
+            "h": "6. Disclaimer",
+            "p": [
+              "The app is provided “as is” to the maximum extent permitted by law. We do not guarantee uninterrupted operation, absolute data accuracy, timely alert delivery or compatibility with every device. Alarm timing, weather updates and downloads may fail because of network, system battery restrictions, permissions, third-party changes or device behavior. Mandatory legal liability is not excluded."
+            ],
+            "items": []
+          },
+          {
+            "h": "7. Changes and termination",
+            "p": [
+              "Features may be updated, changed or discontinued. You may stop using the app and uninstall it at any time. Local data is usually removed on uninstall."
+            ],
+            "items": []
+          },
+          {
+            "h": "8. Governing law and contact",
+            "p": [
+              "These Terms are governed by the laws of the Chinese mainland. Contact: 1531158512@qq.com.",
+              "The Simplified Chinese version is authoritative; other translations are for reference only, and the Simplified Chinese text prevails in case of ambiguity."
+            ],
+            "items": []
+          }
+        ]
+      }
+    }
+  }
+}
