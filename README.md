@@ -41,6 +41,27 @@
   </tr>
 </table>
 
+## 界面预览 / Screenshots
+
+真机横屏截图（辰光时钟 2.16 系列，设置页各分区）：
+
+*Real screenshots on a phone held sideways (Chenguang Clock 2.16 series, settings sections):*
+
+| 外观与核心保护 | 全局色彩与流光 |
+| --- | --- |
+| <img src="docs/screenshots/settings-appearance.jpg" width="520"> | <img src="docs/screenshots/settings-colorflow.jpg" width="520"> |
+| 跟随系统 / 纯红夜视 / 极致省电<br>*Appearance, red night mode, extreme power saving* | 彩虹流光、呼吸节奏、字体黑色外阴影<br>*Rainbow flow, breathing rhythm, text shadow* |
+
+| 天气与预警 | 通用、语言与检查更新 |
+| --- | --- |
+| <img src="docs/screenshots/settings-weather.jpg" width="520"> | <img src="docs/screenshots/settings-general.jpg" width="520"> |
+| 自动定位、每 3 小时刷新、无后台轮询<br>*Auto location, refresh every 3h, no background polling* | 8 种语言、应用内更新入口<br>*8 languages, in-app update entry* |
+
+<img src="docs/screenshots/dialog-language.jpg" width="900">
+
+切换界面语言（简体中文 / 繁體中文 / English / 日本語 / 한국어 / Español / Français / Deutsch）<br>
+*Switching UI language (8 languages available)*
+
 ## 功能 / Features
 
 | 中文 | English |
