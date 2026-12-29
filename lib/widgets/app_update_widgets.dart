@@ -144,9 +144,11 @@ class _AppUpdateSectionState extends State<AppUpdateSection> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          strings.t('upd_check_sub', <String, String>{
-                            'ver': AppUpdateService.instance.currentName,
-                          }),
+                          _checking
+                              ? strings.t('upd_checking')
+                              : strings.t('upd_check_sub', <String, String>{
+                                  'ver': AppUpdateService.instance.currentName,
+                                }),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -277,8 +279,9 @@ class _UpdateDialogState extends State<_UpdateDialog> {
   /// 就不许再改界面状态，免得把新一轮的进度盖回“待下载”。
   int _runId = 0;
 
-  /// 是否正在测速选线：这阶段还没有字节，界面得说清楚在干嘛。
-  bool _probing = false;
+  /// 当前进行到哪一步：probe（选线路）/ download（下载）/ verify（校验）/
+  /// install（准备安装）。每个阶段都在界面上直说，别让用户干等。
+  String _stage = 'probe';
 
   @override
   void initState() {
@@ -294,7 +297,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       _received = 0;
       _errorKey = null;
       _cancelRequested = false;
-      _probing = true;
+      _stage = 'probe';
       _busy = false;
     });
 
@@ -313,8 +316,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
         },
         onPhase: (phase) {
           if (!mounted || run != _runId) return;
-          final bool probing = phase == 'probe';
-          if (probing != _probing) setState(() => _probing = probing);
+          if (phase != _stage) setState(() => _stage = phase);
         },
         isCancelled: () => _cancelRequested || run != _runId,
       );
@@ -323,7 +325,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
         _phase = _DownloadPhase.ready;
         _apkPath = file.path;
         _progress = 1;
-        _probing = false;
+        _stage = 'download';
       });
       // 匿名计数：只报“某个版本被下载并校验通过”，不含设备号/机型/账号。
       // 未同意隐私政策或未配置上传通道时，本方法内部直接跳过。
@@ -339,14 +341,12 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       if (!mounted || run != _runId) return;
       setState(() {
         _phase = _DownloadPhase.idle;
-        _probing = false;
       });
     } on UpdateChecksumException {
       if (!mounted || run != _runId) return;
       setState(() {
         _phase = _DownloadPhase.error;
         _errorKey = 'upd_checksum_error';
-        _probing = false;
       });
     } catch (e) {
       AppLog.instance.warn('update', '下载更新包失败', e);
@@ -354,7 +354,6 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       setState(() {
         _phase = _DownloadPhase.error;
         _errorKey = 'upd_download_error';
-        _probing = false;
       });
     }
   }
@@ -366,7 +365,6 @@ class _UpdateDialogState extends State<_UpdateDialog> {
     _cancelRequested = true;
     setState(() {
       _phase = _DownloadPhase.idle;
-      _probing = false;
       _progress = 0;
       _received = 0;
     });
@@ -375,7 +373,10 @@ class _UpdateDialogState extends State<_UpdateDialog> {
   Future<void> _install() async {
     final path = _apkPath;
     if (path == null || _busy) return;
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _stage = 'install';
+    });
     final ok = await _installer.install(path);
     if (!mounted) return;
     setState(() {
@@ -573,8 +574,9 @@ class _UpdateDialogState extends State<_UpdateDialog> {
                           ClipRRect(
                             borderRadius: BorderRadius.circular(6),
                             child: LinearProgressIndicator(
-                              value:
-                                  (_total > 0 && !_probing) ? _progress : null,
+                              value: (_stage == 'download' && _total > 0)
+                                  ? _progress
+                                  : null,
                               minHeight: 8,
                               backgroundColor:
                                   cs.onSurface.withValues(alpha: 0.12),
@@ -587,20 +589,25 @@ class _UpdateDialogState extends State<_UpdateDialog> {
                             children: [
                               Expanded(
                                 child: Text(
-                                  _probing
+                                  _stage == 'probe'
                                       ? strings.t('upd_probing')
-                                      : (_total > 0
-                                          ? strings.t(
-                                              'upd_downloading',
-                                              <String, String>{
-                                                'percent': percent,
-                                              },
-                                            )
-                                          : strings.t(
-                                              'upd_downloading',
-                                              <String, String>{
-                                                  'percent': '…',
-                                                })),
+                                      : _stage == 'verify'
+                                          ? strings.t('upd_verifying')
+                                          : _stage == 'install'
+                                              ? strings.t('upd_installing')
+                                              : (_total > 0
+                                                  ? strings.t(
+                                                      'upd_downloading',
+                                                      <String, String>{
+                                                        'percent': percent,
+                                                      },
+                                                    )
+                                                  : strings.t(
+                                                      'upd_downloading',
+                                                      <String, String>{
+                                                        'percent': '…',
+                                                      },
+                                                    )),
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: cs.onSurface.withValues(alpha: 0.7),
@@ -621,7 +628,9 @@ class _UpdateDialogState extends State<_UpdateDialog> {
                         if (_phase == _DownloadPhase.ready) ...[
                           const SizedBox(height: 14),
                           Text(
-                            strings.t('upd_ready_hint'),
+                            _busy
+                                ? strings.t('upd_installing')
+                                : strings.t('upd_ready_hint'),
                             style: TextStyle(
                               fontSize: 12.5,
                               color: cs.onSurface.withValues(alpha: 0.75),

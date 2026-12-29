@@ -479,6 +479,7 @@ class AppUpdateService {
         if (info.fileSize > 0 && target.lengthSync() != info.fileSize) {
           throw UpdateDownloadException('文件大小不完整');
         }
+        onPhase?.call('verify');
         if (info.sha256.isNotEmpty) {
           final String actual = await _sha256OfFile(target);
           if (actual != info.sha256) throw UpdateChecksumException();

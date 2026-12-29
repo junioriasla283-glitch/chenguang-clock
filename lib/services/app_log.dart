@@ -18,7 +18,7 @@ class AppLog {
   /// 编译期兜底版本（形如 `2.16.17+190`）。
   /// 真正显示与比较版本时用运行时从系统查到的 [appVersion]，
   /// 这个常量只给查不到系统版本时垫底，并由测试保证跟 pubspec 一致。
-  static const String buildVersion = '2.16.18+191';
+  static const String buildVersion = '2.16.19+192';
 
   static const String _versionChannel = 'com.chenguang.clock/apk_install';
 
@@ -26,7 +26,7 @@ class AppLog {
   static String appVersion = buildVersion;
 
   /// 当前安装包的 versionCode，启动时刷新；查不到时按 [buildVersion] 解析。
-  static int appVersionCode = 191;
+  static int appVersionCode = 192;
 
   /// 从系统包管理器取真实版本号，避免手写常量跟 pubspec 走散。
   static Future<void> syncRuntimeVersion() async {
