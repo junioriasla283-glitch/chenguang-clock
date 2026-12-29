@@ -43,9 +43,16 @@
 
 ## 界面预览 / Screenshots
 
-真机横屏截图（辰光时钟 2.16 系列，设置页各分区）：
+真机横屏截图（辰光时钟 2.16 系列）。主页顶部天气行里的城市名已裁掉，避免暴露截图者的所在地：
 
-*Real screenshots on a phone held sideways (Chenguang Clock 2.16 series, settings sections):*
+*Real screenshots on a phone held sideways (Chenguang Clock 2.16 series). The city name in the weather row was cropped to avoid revealing where the screenshot was taken:*
+
+<img src="docs/screenshots/home-landscape.jpg" width="900">
+
+横屏主页：彩虹流光大字时间、星期、农历与日期，背景是天气动态壁纸<br>
+*Landscape home screen: rainbow-flow digits, weekday, lunar and solar dates, with a weather video wallpaper*
+
+设置页各分区 / *Settings sections:*
 
 | 外观与核心保护 | 全局色彩与流光 |
 | --- | --- |
