@@ -46,11 +46,17 @@ class WeatherClipMeta {
 class WeatherMediaManifest {
   final int version;
   final String baseUrl;
+
+  /// 备用线路（海外镜像等）。与 [baseUrl] 指向同一批文件，
+  /// 端上启动时对各线路测速并挑最快的一条，见
+  /// [WeatherMediaRepository.candidateBases]。
+  final List<String> mirrors;
   final List<WeatherClipMeta> clips;
 
   WeatherMediaManifest({
     required this.version,
     required this.baseUrl,
+    this.mirrors = const <String>[],
     required this.clips,
   }) {
     index();
@@ -59,9 +65,16 @@ class WeatherMediaManifest {
   factory WeatherMediaManifest.parse(String raw) {
     final Map<String, dynamic> json = jsonDecode(raw) as Map<String, dynamic>;
     final List<dynamic> list = json['clips'] as List<dynamic>? ?? const [];
+    final List<dynamic> mirrorList =
+        json['mirrors'] as List<dynamic>? ?? const <dynamic>[];
     return WeatherMediaManifest(
       version: (json['manifestVersion'] as num?)?.toInt() ?? 1,
       baseUrl: (json['baseUrl'] as String? ?? '').trim(),
+      mirrors: mirrorList
+          .whereType<String>()
+          .map((String e) => e.trim())
+          .where((String e) => e.isNotEmpty)
+          .toList(growable: false),
       clips: list
           .map(
             (dynamic e) => WeatherClipMeta.fromJson(e as Map<String, dynamic>),
@@ -144,6 +157,10 @@ class WeatherMediaRepository extends ChangeNotifier {
 
   Directory? _dir;
   WeatherMediaManifest? _manifest;
+
+  /// 本次运行挑中的最快线路（为空表示还没测过）。
+  String? _chosenBase;
+  bool _probed = false;
 
   final Map<String, File> _ready = <String, File>{};
   final Set<String> _queued = <String>{};
@@ -254,22 +271,20 @@ class WeatherMediaRepository extends ChangeNotifier {
     final bool ownsClient = _httpClient == null;
     final HttpClient client = _httpClient ?? HttpClient();
     try {
-      final HttpClientRequest req = await client.getUrl(
-        Uri.parse('$base/manifest.json'),
-      );
-      req.headers.set(HttpHeaders.cacheControlHeader, 'no-cache');
-      final HttpClientResponse resp = await req.close().timeout(
-        const Duration(seconds: 15),
-      );
-      if (resp.statusCode != 200) {
-        _noteError('manifest HTTP ${resp.statusCode}');
-        AppLog.instance.warn('media', '清单拉取失败 HTTP ${resp.statusCode}');
+      // 主源拉不到（海外连国内域名常见）就换镜像再试：
+      // 清单只有几 KB，多试一条线路代价很小。
+      final List<String> bases = candidateBases;
+      final List<String> tryBases = bases.isEmpty ? <String>[base] : bases;
+      String? body;
+      for (final String b in tryBases) {
+        body = await _fetchManifestText(client, b);
+        if (body != null) break;
+      }
+      if (body == null) {
+        _noteError('manifest 拉取失败（各线路均不可用）');
+        AppLog.instance.warn('media', '清单拉取失败：全部线路不可用');
         return;
       }
-      final String body = await resp
-          .transform(utf8.decoder)
-          .join()
-          .timeout(const Duration(seconds: 15));
       final WeatherMediaManifest remote = WeatherMediaManifest.parse(body)
         ..index();
       // 版本保护：远端清单不许比当前清单更旧。
@@ -287,6 +302,33 @@ class WeatherMediaRepository extends ChangeNotifier {
       AppLog.instance.warn('media', '清单拉取异常，沿用现有清单', e);
     } finally {
       if (ownsClient) client.close(force: true);
+    }
+  }
+
+  /// 从某条线路取清单文本；非 200 / 超时 / 异常都返回 null。
+  Future<String?> _fetchManifestText(HttpClient client, String base) async {
+    try {
+      final HttpClientRequest req = await client.getUrl(
+        Uri.parse('$base/manifest.json'),
+      );
+      req.headers.set(HttpHeaders.cacheControlHeader, 'no-cache');
+      final HttpClientResponse resp = await req.close().timeout(
+        const Duration(seconds: 15),
+      );
+      if (resp.statusCode != 200) {
+        AppLog.instance.warn(
+          'media',
+          '清单拉取失败 HTTP ${resp.statusCode}（${Uri.parse(base).host}）',
+        );
+        return null;
+      }
+      return await resp
+          .transform(utf8.decoder)
+          .join()
+          .timeout(const Duration(seconds: 15));
+    } catch (e) {
+      AppLog.instance.warn('media', '清单拉取异常（${Uri.parse(base).host}）', e);
+      return null;
     }
   }
 
@@ -322,13 +364,132 @@ class WeatherMediaRepository extends ChangeNotifier {
 
   /// 拼接片段下载地址。清单的 `file` 本身是 http(s) 绝对地址时直接使用
   /// （可用于每段指向不同对象存储/临时直链）；否则按 baseUrl 相对拼接。
-  String? urlFor(WeatherClipMeta meta) {
+  String? urlFor(WeatherClipMeta meta) => urlForBase(meta, baseUrl);
+
+  /// 按指定线路拼接片段地址（[meta.file] 为绝对地址时忽略线路）。
+  String? urlForBase(WeatherClipMeta meta, String? base) {
     final String f = meta.file;
     if (f.startsWith('http://') || f.startsWith('https://')) return f;
-    final String? base = baseUrl;
-    if (base == null) return null;
-    return '$base/$f';
+    if (base == null || base.isEmpty) return null;
+    return '${_normalizeBase(base)}/$f';
   }
+
+  /// 所有候选线路：主源（baseUrl）+ 清单里的 mirrors，去重保序。
+  ///
+  /// 主源是国内腾讯云 COS，mirrors 是海外镜像（jsDelivr 等）。
+  /// 海外用户走 COS 会绕半个地球，所以下载前先测速再定线路。
+  List<String> get candidateBases {
+    final List<String> out = <String>[];
+    void add(String? raw) {
+      if (raw == null) return;
+      final String u = _normalizeBase(raw.trim());
+      if (u.isEmpty || out.contains(u)) return;
+      out.add(u);
+    }
+
+    add(baseUrl);
+    for (final String m in _manifest?.mirrors ?? const <String>[]) {
+      add(m);
+    }
+    return out;
+  }
+
+  /// 测速样本大小：单段素材普遍 1~3MB，取 256KB 够分辨线路快慢，
+  /// 又不会为了测速多耗流量。
+  static const int _probeBytes = 256 * 1024;
+
+  /// 按速度从快到慢排好的线路；只有一条时直接返回，不做多余请求。
+  Future<List<String>> _orderedBases() async {
+    final List<String> bases = candidateBases;
+    if (bases.length < 2) return bases;
+    final String? chosen = _chosenBase;
+    if (_probed && chosen != null && bases.contains(chosen)) {
+      return <String>[chosen, ...bases.where((String b) => b != chosen)];
+    }
+    final WeatherClipMeta? probeClip = _probeClip();
+    if (probeClip == null) return bases;
+    final Map<String, double> speed = <String, double>{};
+    for (final String b in bases) {
+      final double s = await _probeOne(b, probeClip);
+      if (s > 0) speed[b] = s;
+    }
+    _probed = true;
+    if (speed.isEmpty) return bases;
+    final List<String> fast = speed.keys.toList()
+      ..sort((String a, String b) => speed[b]!.compareTo(speed[a]!));
+    final List<String> ordered = <String>[
+      ...fast,
+      ...bases.where((String b) => !speed.containsKey(b)),
+    ];
+    _chosenBase = ordered.first;
+    AppLog.instance.info(
+      'media',
+      '线路测速：${ordered.map((String b) => '${Uri.parse(b).host}=${(speed[b] ?? 0).toStringAsFixed(0)}B/ms').join('，')}',
+    );
+    return ordered;
+  }
+
+  /// 测速用片段：清单里体积最小的相对路径片段（各线路都有同一个文件）。
+  WeatherClipMeta? _probeClip() {
+    final List<WeatherClipMeta> clips =
+        _manifest?.clips ?? const <WeatherClipMeta>[];
+    WeatherClipMeta? best;
+    for (final WeatherClipMeta c in clips) {
+      final String f = c.file;
+      if (f.startsWith('http://') || f.startsWith('https://')) continue;
+      if (c.size <= 0) continue;
+      if (best == null || c.size < best.size) best = c;
+    }
+    return best;
+  }
+
+  /// 拉一小段样本量速度（字节/毫秒）。首字节之后的耗时才算，
+  /// 免得把 TLS 握手那种一两百毫秒的固定开销当成线路慢。
+  Future<double> _probeOne(String base, WeatherClipMeta clip) async {
+    final String? url = urlForBase(clip, base);
+    if (url == null) return 0;
+    final bool ownsClient = _httpClient == null;
+    final HttpClient client = _httpClient ?? HttpClient();
+    client.connectionTimeout = const Duration(seconds: 5);
+    try {
+      final HttpClientRequest req = await client.getUrl(Uri.parse(url));
+      req.headers.set(
+        HttpHeaders.rangeHeader,
+        'bytes=0-${_probeBytes - 1}',
+      );
+      final HttpClientResponse resp = await req.close().timeout(
+        const Duration(seconds: 8),
+      );
+      if (resp.statusCode != 200 && resp.statusCode != 206) return 0;
+      final Stopwatch sw = Stopwatch()..start();
+      int bytes = 0;
+      int? firstByteAt;
+      await for (final List<int> chunk in resp.timeout(
+        const Duration(seconds: 8),
+      )) {
+        firstByteAt ??= sw.elapsedMilliseconds;
+        bytes += chunk.length;
+        if (bytes >= _probeBytes) break;
+      }
+      final int ms = sw.elapsedMilliseconds - (firstByteAt ?? sw.elapsedMilliseconds);
+      if (bytes < 48 * 1024 || ms <= 0) return 0;
+      return bytes / ms;
+    } catch (e) {
+      AppLog.instance.warn('media', '线路测速失败 ${Uri.parse(base).host}', e);
+      return 0;
+    } finally {
+      if (ownsClient) client.close(force: true);
+    }
+  }
+
+  /// 线路故障后清掉测速结论，下次重新比一遍。
+  void _invalidateChosenBase(String base) {
+    if (_chosenBase == base) {
+      _chosenBase = null;
+      _probed = false;
+    }
+  }
+
 
   /// 某类天气当前**可播**的片段 ID：已下载就绪的缓存段。
   ///
@@ -418,11 +579,7 @@ class WeatherMediaRepository extends ChangeNotifier {
     final File finalFile = File('${dir.path}/${meta.id}.mp4');
     final File tmp = File('${dir.path}/${meta.id}.part');
     try {
-      if (_downloader != null) {
-        await _downloader(url, tmp);
-      } else {
-        await _httpDownload(url, tmp);
-      }
+      await _fetchClip(meta, tmp);
       final int size = await tmp.length();
       if (meta.size > 0 && size != meta.size) {
         throw const HttpException('size mismatch');
@@ -461,6 +618,39 @@ class WeatherMediaRepository extends ChangeNotifier {
     } finally {
       _queued.remove(id);
     }
+  }
+
+  /// 取回一段素材：按测速顺序挑线路，失败自动换下一条（国内→COS，
+  /// 海外→镜像，谁快用谁；某条挂了立刻退到另一条）。
+  Future<void> _fetchClip(WeatherClipMeta meta, File tmp) async {
+    final String f = meta.file;
+    final bool absolute =
+        f.startsWith('http://') || f.startsWith('https://');
+    final WeatherDownloader? custom = _downloader;
+    if (custom != null) {
+      final String? url = urlFor(meta);
+      if (url == null) throw const HttpException('no url');
+      await custom(url, tmp);
+      return;
+    }
+    final List<String> bases = absolute
+        ? const <String>['']
+        : await _orderedBases();
+    if (bases.isEmpty) throw const HttpException('no url');
+    Object? lastError;
+    for (final String base in bases) {
+      final String? url = absolute ? f : urlForBase(meta, base);
+      if (url == null) continue;
+      try {
+        if (tmp.existsSync()) tmp.deleteSync();
+        await _httpDownload(url, tmp);
+        return;
+      } catch (e) {
+        lastError = e;
+        if (!absolute) _invalidateChosenBase(base);
+      }
+    }
+    throw lastError ?? const HttpException('no url');
   }
 
   Future<void> _httpDownload(String url, File target) async {

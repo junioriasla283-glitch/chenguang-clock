@@ -16,12 +16,12 @@
 
 不想自己编译？直接装现成的包（Android 7.0+，arm64）：
 
-- 最新版安装包：[chenguang-clock-2.16.11-b184-arm64.apk](https://github.com/junioriasla283-glitch/chenguang-clock/releases/download/v2.16.11/chenguang-clock-2.16.11-b184-arm64.apk)（22 MB，debug 证书，可直接覆盖安装）
+- 最新版安装包：[chenguang-clock-2.16.12-b185-arm64.apk](https://github.com/junioriasla283-glitch/chenguang-clock/releases/download/v2.16.12/chenguang-clock-2.16.12-b185-arm64.apk)（22 MB，debug 证书，可直接覆盖安装）
 - 全部版本：[Releases](https://github.com/junioriasla283-glitch/chenguang-clock/releases)
 
 *Don't want to build it yourself? Grab the prebuilt APK (Android 7.0+, arm64):*
 
-- *Latest APK: [chenguang-clock-2.16.11-b184-arm64.apk](https://github.com/junioriasla283-glitch/chenguang-clock/releases/download/v2.16.11/chenguang-clock-2.16.11-b184-arm64.apk) (22 MB, debug-signed, installs over older versions)*
+- *Latest APK: [chenguang-clock-2.16.12-b185-arm64.apk](https://github.com/junioriasla283-glitch/chenguang-clock/releases/download/v2.16.12/chenguang-clock-2.16.12-b185-arm64.apk) (22 MB, debug-signed, installs over older versions)*
 - *All versions: [Releases](https://github.com/junioriasla283-glitch/chenguang-clock/releases)*
 
 ## 截图 / Screenshots
@@ -167,7 +167,11 @@ test/                        单元测试 / unit tests (update logic, font size 
 
 应用内更新读取云端清单 `version.json`，APK 同时挂在三个位置（自建 CDN、Gitee、GitHub Release）；App 更新时会先各试拉一小段、按实测速度选最快的那个。每版附 arm64 安装包（debug 证书，可直接覆盖安装）。
 
+天气动态壁纸的视频素材也走同一套思路：主源是腾讯云，另挂一份海外镜像（GitHub raw + Fastly CDN），启动时对各线路测速选最快的一条，某条失败自动换另一条，国内用户基本感知不到变化。
+
 *In-app update reads a remote `version.json` manifest. The APK is published in three places (own CDN, Gitee, GitHub Releases); before downloading, the app measures a small sample from each and uses the fastest. Every release ships an arm64 APK (debug-signed, installs over older versions).*
+
+*The weather wallpaper videos follow the same idea: Tencent COS stays the primary source, with an overseas mirror (GitHub raw via Fastly CDN) alongside. At startup the app probes each route and uses the fastest, with automatic failover.*
 
 ## 许可 / License
 

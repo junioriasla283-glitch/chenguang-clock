@@ -1,8 +1,8 @@
 {
-  "manifestVersion": 7,
+  "manifestVersion": 8,
   "delivery": "remote",
   "baseUrl": "https://oled-clock-media-1567795587.cos.ap-guangzhou.myqcloud.com",
-  "note": "remote: all clips downloaded from cloud; no bundled videos in APK",
+  "note": "remote: all clips from cloud; baseUrl=COS (China primary), mirrors=GitHub raw (overseas). App probes and picks fastest.",
   "clips": [
     {
       "id": "clear_night_1",
@@ -324,5 +324,8 @@
       "sha256": "2345fcad34f5f773a4ec85d5c81120fbd1f45ab5589c757b897f79bc136bde25",
       "duration": 7.5
     }
+  ],
+  "mirrors": [
+    "https://raw.githubusercontent.com/junioriasla283-glitch/chenguang-media/media-v8"
   ]
 }
