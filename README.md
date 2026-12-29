@@ -28,6 +28,11 @@
 
 <sub>手机横放即用的桌面时钟；更多截图见下方「界面预览」/ Tie the phone sideways and it becomes a desk clock. More screenshots in “Screenshots” below.</sub>
 
+> 图片刷不出来？（部分网络会拦 GitHub 的图片域名）→ [点这里看同样的截图，国内直连](https://oled-clock-media-1567795587.cos.ap-guangzhou.myqcloud.com/clock-screenshots.html)
+>
+> *Images not loading? Some networks block GitHub's image domain — [open the same screenshots here](https://oled-clock-media-1567795587.cos.ap-guangzhou.myqcloud.com/clock-screenshots.html).*
+
+
 
 ## 界面预览 / Screenshots
 
