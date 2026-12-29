@@ -24,37 +24,57 @@
 - *Latest APK: [chenguang-clock-2.16.12-b185-arm64.apk](https://github.com/junioriasla283-glitch/chenguang-clock/releases/download/v2.16.12/chenguang-clock-2.16.12-b185-arm64.apk) (22 MB, debug-signed, installs over older versions)*
 - *All versions: [Releases](https://github.com/junioriasla283-glitch/chenguang-clock/releases)*
 
+![辰光时钟横屏主页](docs/screenshots/home-landscape.jpg)
+
+<sub>手机横放即用的桌面时钟；更多截图见下方「界面预览」/ Tie the phone sideways and it becomes a desk clock. More screenshots in “Screenshots” below.</sub>
+
+
 ## 界面预览 / Screenshots
 
-真机横屏截图（辰光时钟 2.16 系列）。主页顶部天气行里的城市名已裁掉，避免暴露截图者的所在地：
+真机横屏截图（辰光时钟 2.16 系列）。主页顶部天气行里的城市名已裁掉，避免暴露截图者的所在地。
 
-*Real screenshots on a phone held sideways (Chenguang Clock 2.16 series). The city name in the weather row was cropped to avoid revealing where the screenshot was taken:*
+*Real screenshots on a phone held sideways (Chenguang Clock 2.16 series). The city name in the weather row was cropped to avoid revealing where the screenshot was taken.*
 
-<img src="docs/screenshots/home-landscape.jpg" width="900">
+![倒计时](docs/screenshots/timer-countdown.jpg)
 
-横屏主页：彩虹流光大字时间、星期、农历与日期，背景是天气动态壁纸<br>
-*Landscape home screen: rainbow-flow digits, weekday, lunar and solar dates, with a weather video wallpaper*
+倒计时：5 / 15 / 25 / 45 分钟预设 + 自定义，主界面左右滑动切换
+*Countdown: 5/15/25/45-minute presets plus custom input; swipe sideways to switch*
 
-| 倒计时 | 秒表 | 世界时钟 |
-| --- | --- | --- |
-| <img src="docs/screenshots/timer-countdown.jpg" width="340"> | <img src="docs/screenshots/timer-stopwatch.jpg" width="340"> | <img src="docs/screenshots/world-clock.jpg" width="340"> |
-| 5 / 15 / 25 / 45 分钟预设 + 自定义，主界面左右滑动切换<br>*5/15/25/45-minute presets plus custom; swipe sideways to switch* | 正计时秒表，向右滑动返回<br>*Stopwatch, swipe right to go back* | 主时区 + 副时区双卡，带 UTC 偏移和昼夜图标<br>*Dual-zone world clock with UTC offsets and day/night icons* |
+![秒表](docs/screenshots/timer-stopwatch.jpg)
+
+秒表：正计时，向右滑动返回
+*Stopwatch, swipe right to go back*
+
+![世界时钟](docs/screenshots/world-clock.jpg)
+
+世界时钟：主时区 + 副时区双卡，带 UTC 偏移和昼夜图标
+*Dual-zone world clock with UTC offsets and day/night icons*
 
 设置页各分区 / *Settings sections:*
 
-| 外观与核心保护 | 全局色彩与流光 |
-| --- | --- |
-| <img src="docs/screenshots/settings-appearance.jpg" width="520"> | <img src="docs/screenshots/settings-colorflow.jpg" width="520"> |
-| 跟随系统 / 纯红夜视 / 极致省电<br>*Appearance, red night mode, extreme power saving* | 彩虹流光、呼吸节奏、字体黑色外阴影<br>*Rainbow flow, breathing rhythm, text shadow* |
+![外观与核心保护](docs/screenshots/settings-appearance.jpg)
 
-| 天气与预警 | 通用、语言与检查更新 |
-| --- | --- |
-| <img src="docs/screenshots/settings-weather.jpg" width="520"> | <img src="docs/screenshots/settings-general.jpg" width="520"> |
-| 自动定位、每 3 小时刷新、无后台轮询<br>*Auto location, refresh every 3h, no background polling* | 8 种语言、应用内更新入口<br>*8 languages, in-app update entry* |
+外观与核心保护：跟随系统 / 纯红夜视 / 极致省电
+*Appearance: follow system, red night mode, extreme power saving*
 
-<img src="docs/screenshots/dialog-language.jpg" width="900">
+![全局色彩与流光](docs/screenshots/settings-colorflow.jpg)
 
-切换界面语言（简体中文 / 繁體中文 / English / 日本語 / 한국어 / Español / Français / Deutsch）<br>
+全局色彩与流光：彩虹流光、呼吸节奏、字体黑色外阴影
+*Rainbow flow, breathing rhythm and a soft black text shadow*
+
+![天气与预警](docs/screenshots/settings-weather.jpg)
+
+天气与预警：自动定位、每 3 小时刷新、无后台轮询
+*Weather & alerts: auto location, refresh every 3 hours, no background polling*
+
+![通用、语言与检查更新](docs/screenshots/settings-general.jpg)
+
+通用、语言与检查更新：8 种语言、应用内更新入口（当前 v2.16.12）
+*General, language and update: 8 languages and the in-app update entry*
+
+![界面语言](docs/screenshots/dialog-language.jpg)
+
+切换界面语言：简体中文 / 繁體中文 / English / 日本語 / 한국어 / Español / Français / Deutsch
 *Switching UI language (8 languages available)*
 
 ## 功能 / Features
