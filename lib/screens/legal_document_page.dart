@@ -6,7 +6,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import '../l10n/app_strings.dart';
 import '../services/privacy_consent_service.dart';
 
-enum LegalDocumentType { privacy, terms }
+enum LegalDocumentType { privacy, terms, disclaimer }
 
 /// 应用内隐私政策 / 用户协议页。
 ///
@@ -22,8 +22,11 @@ class LegalDocumentPage extends StatelessWidget {
     this.showConsentAction = false,
   });
 
-  String get _docKey =>
-      type == LegalDocumentType.privacy ? 'privacy' : 'terms';
+  String get _docKey => switch (type) {
+    LegalDocumentType.privacy => 'privacy',
+    LegalDocumentType.terms => 'terms',
+    LegalDocumentType.disclaimer => 'disclaimer',
+  };
 
   String _languageKey(String code) {
     if (code == 'zh' || code == 'zh_hant') return code;
@@ -38,9 +41,11 @@ class LegalDocumentPage extends StatelessWidget {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
-          type == LegalDocumentType.privacy
-              ? strings.t('s_privacy_policy')
-              : strings.t('s_privacy_terms'),
+          switch (type) {
+            LegalDocumentType.privacy => strings.t('s_privacy_policy'),
+            LegalDocumentType.terms => strings.t('s_privacy_terms'),
+            LegalDocumentType.disclaimer => strings.t('s_privacy_disclaimer'),
+          },
         ),
       ),
       bottomNavigationBar: showConsentAction

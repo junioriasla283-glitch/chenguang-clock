@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CHAT_ROOT = ROOT.parents[1]
 STORE_DIR = CHAT_ROOT / "release_archive" / "store"
 ASSET_JSON = ROOT / "assets" / "legal" / "legal_content.json"
-UPDATED = "2026-12-27"
+UPDATED = "2026-12-29"
 EMAIL = "1531158512@qq.com"
 APP_NAME = "辰光时钟"
 PACKAGE_NAME = "com.chenguang.clock"
@@ -137,10 +137,13 @@ TERMS_ZH = {
             "本应用仅展示、转载气象主管机构所属气象台站及合法天气数据源提供的信息，不自行制作、生成或改写公众预报和灾害预警结论。",
             "天气数据、预报、预警、语音播报和界面提醒可能存在延迟、缓存、接口故障或设备静音等情况，不能替代气象台官方发布、应急广播、政府通知或你的独立判断。遇到暴雨、台风、雷电、高温、寒潮等灾害天气，请以当地气象台、应急管理部门和官方渠道发布的最新预警为准，并及时采取避险措施。",
             "不得利用本应用从事违反气象信息发布管理规定的行为，不得将官方预警篡改后作为自己的预报或预警对外发布。",
+            "本应用是个人开发者的独立作品，与中国气象局及各级气象部门、应急管理部门不存在隶属、合作、授权或背书关系。应用内出现的机构名称仅用于标注数据来源。",
         ]),
         sec("三、使用规范", [
             "你可以在自己的手机、平板等设备上为个人使用目的安装和运行本应用。未经书面许可，不得对本应用进行反向工程、破解签名、批量抓取接口、恶意攻击，或将本应用用于违法违规用途。",
             "你选择的自定义壁纸、音频或其他文件应来自合法来源，且不侵犯他人肖像权、著作权、隐私权等权利。相关文件仅保存在你的设备本地，由你自行负责。",
+            "严禁利用本应用从事任何违反法律法规的活动，包括但不限于：危害国家安全、泄露国家秘密、煽动民族仇恨或地域歧视、传播暴力色情或其他违法信息、侵犯他人合法权益、非法跟踪或监控他人、规避监管措施。你不得在自定义壁纸、语音播报文本或其他自定义内容中放入上述违法信息。",
+            "如你违反上述规定，相关法律责任由你自行承担；开发者有权停止提供更新或相关服务，并在法律要求时依法配合有权机关调查。",
         ]),
         sec("四、知识产权", [
             "本应用的界面设计、程序代码、内置素材和文案，除法律另有规定或第三方权利保留外，归开发者或相应权利人所有。未经许可，不得复制、售卖、冒充官方版本或用于商业分发。",
@@ -151,12 +154,25 @@ TERMS_ZH = {
         sec("六、免责声明", [
             "本应用按“现状”提供，在法律允许的最大范围内，不对不间断运行、数据绝对准确、预警及时送达或特定设备兼容性作出明示或默示担保。",
             "因不可抗力、网络故障、系统限制、第三方接口变更、用户未授权权限、设备省电策略或用户误操作导致的时间偏差、闹钟未响、天气未更新、素材无法下载或数据丢失，开发者不承担间接损失或预期利益损失，但不排除法律不允许排除的责任。",
+            "时间精度提示：网络对时（NTP）结果受网络延迟、服务器状态和设备晶振影响，误差通常在数十毫秒至数秒之间。本应用的时间仅用于日常看时与生活提醒，不得用于航空、航海、铁路调度、医疗设备、金融交易、工业控制、考勤计时、法律时效计算等对时间精度有严格要求的场景。",
+            "天气与预警提示：天气数据、预报、空气质量、日出日落、潮汐等展示内容均来自第三方数据源，可能存在延迟、缺报或错误。本应用不是气象服务产品，不能替代官方气象预警、应急广播或现场判断；不得将本应用输出作为防灾减灾、生产作业、交通出行或人身安全的唯一依据。",
+            "定位与世界时钟提示：定位结果、时区换算和夏令时规则可能因设备、系统版本或地区政策调整而不准确，不得作为导航、跨境合规或法律文书依据。",
+            "安装与更新提示：应用内更新包由开发者自行托管，下载过程可能因网络或存储原因失败；安装前系统会校验签名与哈希。请勿从非官方渠道安装被修改的版本，此类版本可能被植入恶意代码，由此产生的后果与开发者无关。",
+            "责任限制：在法律允许的范围内，开发者对你承担的责任总额不超过你为使用本应用实际支付的金额（本应用免费，即零元）。本条不排除依法不得排除或限制的责任，包括因故意或重大过失造成的人身损害责任。",
         ]),
         sec("七、协议变更与终止", [
             "功能更新可能导致部分旧功能调整或停止。你可以随时停止使用并卸载本应用；卸载后本地数据通常会被清除。",
             "若你违反本协议或法律法规，开发者有权停止提供相关版本或服务。",
         ]),
-        sec("八、法律适用与联系", [
+        sec("八、未成年人使用", [
+            "本应用为通用工具类软件，不含账号、社交、直播、充值或内容发布功能。未满 14 周岁的未成年人应在监护人指导下使用，涉及定位、联网天气、语音播报等功能时由监护人决定是否开启。",
+            "监护人如发现未成年人使用不当，可关闭相关功能、清除应用数据或卸载本应用。",
+        ]),
+        sec("九、开源许可与第三方版本", [
+            "本应用的源代码以 MIT 许可证公开。源码按“现状”提供，不附带任何明示或默示担保；任何人基于源码自行编译、修改、分发所产生的版本，由其自行承担责任，与开发者无关。",
+            "任何第三方不得冒充官方版本发布，不得使用本应用名称、图标或界面进行误导性宣传。因使用非官方渠道版本造成的损失，开发者不承担责任。",
+        ]),
+        sec("十、法律适用与联系", [
             "本协议的订立、解释和争议解决适用中华人民共和国大陆地区法律。如发生争议，双方应先友好协商；协商不成的，可依法向有管辖权的人民法院提起诉讼。",
             "联系邮箱：" + EMAIL + "。",
             "本协议以简体中文版本为准；其他语言译文仅供参考，如有歧义以简体中文为准。",
@@ -234,9 +250,12 @@ TERMS_EN = {
         ]),
         sec("2. Weather and alerts", [
             "Weather forecasts and alerts are reproduced from official meteorological stations and lawful data providers. The app does not create or rewrite official warnings. Data may be delayed, cached or unavailable. Do not rely on the app as the sole source for safety decisions; follow official meteorological and emergency-management instructions.",
+            "This is an independent personal project. It is not affiliated with, endorsed by, or partnered with the China Meteorological Administration or any emergency-management authority; organisation names appear only to credit data sources.",
         ]),
         sec("3. Acceptable use and local content", [
             "You may run the app on your own devices for personal use. Do not reverse engineer, bypass signatures, abuse APIs, attack the service, or use the app for unlawful purposes. You are responsible for wallpapers and files you select and must ensure they do not infringe third-party rights.",
+            "You must not use the app for anything unlawful, including endangering national security, disclosing state secrets, inciting hatred or discrimination, distributing violence or illegal content, infringing others' rights, covertly tracking or surveilling people, or evading regulatory measures. Do not place such content in custom wallpapers, announcement text or other user content.",
+            "You bear the legal consequences of your own misuse. The developer may stop providing updates or services and will cooperate with competent authorities where legally required.",
         ]),
         sec("4. Intellectual property", [
             "The app code, interface, built-in copy and media belong to the developer or respective rights holders except where otherwise stated. Do not copy, sell, impersonate or commercially redistribute them without permission.",
@@ -245,18 +264,117 @@ TERMS_EN = {
             "Weather, geolocation, object storage, NTP and speech services are provided by third parties; their availability, accuracy and data handling are governed by their own terms and policies.",
         ]),
         sec("6. Disclaimer", [
-            "The app is provided “as is” to the maximum extent permitted by law. We do not guarantee uninterrupted operation, absolute data accuracy, timely alert delivery or compatibility with every device. Alarm timing, weather updates and downloads may fail because of network, system battery restrictions, permissions, third-party changes or device behavior. Mandatory legal liability is not excluded.",
+            "The app is provided “as is” to the maximum extent permitted by law. We do not guarantee uninterrupted operation, absolute data accuracy, timely alert delivery or compatibility with every device. Alarm timing, weather updates and downloads may fail because of network, system battery restrictions, permissions, third-party changes or device behavior.",
+            "Time accuracy: network time synchronisation (NTP) depends on network latency, server state and the device oscillator, with errors typically from tens of milliseconds to a few seconds. The clock is intended for everyday reading and reminders only. Do not use it for aviation, maritime, railway dispatch, medical devices, financial trading, industrial control, attendance timing, statutory deadlines or any use requiring precise time.",
+            "Weather and alerts: weather, forecasts, air quality, sunrise/sunset and similar data come from third parties and may be delayed, missing or wrong. This is not an official meteorological service and cannot replace official warnings, emergency broadcasts or on-site judgement. Do not base disaster prevention, work operations, travel or personal safety solely on this app.",
+            "Location and world clock: location results, time-zone conversion and daylight-saving rules may be inaccurate due to devices, OS versions or regional policy changes, and must not be relied on for navigation, cross-border compliance or legal documents.",
+            "Installation and updates: update packages are hosted by the developer and may fail to download. The system verifies signature and digest before installing. Do not install modified versions from unofficial channels; the developer is not responsible for consequences arising from them.",
+            "Liability cap: to the extent permitted by law, the developer's total liability shall not exceed the amount you actually paid for the app (the app is free, i.e. zero). This clause does not exclude liability that cannot be excluded by law, including for personal injury caused by intent or gross negligence.",
         ]),
         sec("7. Changes and termination", [
             "Features may be updated, changed or discontinued. You may stop using the app and uninstall it at any time. Local data is usually removed on uninstall.",
         ]),
-        sec("8. Governing law and contact", [
+        sec("8. Minors", [
+            "This is a general utility without accounts, social features, live streaming, purchases or content publishing. Users under 14 should use it under a guardian's guidance, and the guardian decides whether location, online weather and speech features are enabled.",
+        ]),
+        sec("9. Open-source licence and third-party builds", [
+            "The source code is published under the MIT licence, provided “as is” without warranty. Builds created, modified or distributed by others are their own responsibility and unrelated to the developer.",
+            "Third parties must not impersonate the official release or use the app name, icon or interface in misleading promotion. The developer is not liable for losses caused by unofficial builds.",
+        ]),
+        sec("10. Governing law and contact", [
             "These Terms are governed by the laws of the Chinese mainland. Contact: " + EMAIL + ".",
             "The Simplified Chinese version is authoritative; other translations are for reference only, and the Simplified Chinese text prevails in case of ambiguity.",
         ]),
     ],
 }
 
+
+
+DISCLAIMER_ZH = {
+    "title": "免责声明",
+    "intro": (
+        "本免责声明是《用户协议》的组成部分，用于说明辰光时钟（下称“本应用”）的能力边界和责任范围。"
+        "使用本应用即表示你已阅读并理解以下内容。本声明不能排除法律不允许排除的责任。"
+    ),
+    "sections": [
+        sec("一、总则", [
+            "本应用由个人开发者免费提供，按“现状”交付，不提供任何形式的明示或默示担保，包括适销性、特定用途适用性和不侵权担保。",
+            "本声明不免除依法应由开发者承担的责任（例如因故意或重大过失造成的人身损害责任）；若本声明某条与法律强制性规定冲突，以法律规定为准，其余条款继续有效。",
+        ]),
+        sec("二、天气与预警", [
+            "应用内的天气、预报、空气质量、灾害预警等信息均来自第三方数据源或气象主管机构公开信息，本应用只做展示与转播，不制作、不改写、不背书。",
+            "本应用不是气象服务产品，与中国气象局及各级气象、应急部门不存在隶属、合作或授权关系。",
+            "数据可能延迟、缺报、错误或因接口调整中断。请以官方气象台、应急管理部门发布的最新预警为唯一依据，并据此采取避险措施；不得将本应用用于防灾决策、生产作业、交通出行或人身安全的唯一判断依据。",
+            "不得将本应用展示的预警信息篡改、拼接后以自己名义对外发布，或用于违反气象信息发布管理规定的用途。",
+        ]),
+        sec("三、时间、定位与世界时钟", [
+            "网络对时受网络延迟、服务器状态和设备晶振影响，误差通常在数十毫秒到数秒；设备重启、断网、省电策略或系统限制也可能造成偏差。",
+            "本应用的时间仅用于日常看时和生活提醒，不得用于航空、航海、铁路调度、医疗设备、金融交易、工业控制、考勤计时、法律时效等对精度有严格要求的场景；重要事项请同时使用专门设备或系统闹钟。",
+            "定位结果、时区换算与夏令时规则可能因设备、系统版本或地区政策调整而不准确，不得作为导航、跨境合规或法律文书依据。",
+        ]),
+        sec("四、安装包与更新", [
+            "安装包由开发者自行托管，下载可能因网络、存储或服务端调整失败；安装前系统会校验签名与文件哈希。",
+            "请从官方渠道（GitHub Releases、Gitee 发行版或应用内更新）获取安装包。第三方修改版可能被植入恶意代码，由此产生的任何后果与开发者无关。",
+            "更新安装始终由你确认后执行，本应用不会在后台静默安装。",
+        ]),
+        sec("五、你自行提供的内容", [
+            "自定义壁纸、提示音、播报文本等由你自行选择或输入，其合法性、版权与后果由你承担。",
+            "严禁在自定义内容中放入违反法律法规的信息，包括危害国家安全、泄露国家秘密、煽动仇恨歧视、暴力色情、侵犯他人权益或用于非法监控他人的内容。",
+        ]),
+        sec("六、开源与第三方版本", [
+            "本应用源代码以 MIT 许可证公开，按“现状”提供，不附带任何担保。任何人基于源码编译、修改、分发的版本，由其自行负责，与开发者无关。",
+            "禁止冒充官方版本发布或使用本应用名称、图标、界面进行误导性宣传。",
+        ]),
+        sec("七、责任限制与适用法律", [
+            "在法律允许的范围内，开发者对你承担的责任总额不超过你为本应用实际支付的费用（本应用免费，即零元）；对间接损失、预期利益损失、数据丢失不承担责任。",
+            "本声明适用中华人民共和国大陆地区法律。发生争议应先友好协商，协商不成可向有管辖权的人民法院提起诉讼。本声明以简体中文版本为准，其他语言译文仅供参考。",
+        ]),
+    ],
+}
+
+
+DISCLAIMER_EN = {
+    "title": "Disclaimer",
+    "intro": (
+        "This Disclaimer forms part of the Terms of Use and explains the limits of Chenguang Clock "
+        "and of the developer's responsibility. By using the app you confirm that you have read it. "
+        "Nothing here excludes liability that cannot be excluded by law."
+    ),
+    "sections": [
+        sec("1. General", [
+            "The app is provided free of charge by an individual developer, “as is”, without any express or implied warranty, including merchantability, fitness for a particular purpose or non-infringement.",
+            "This Disclaimer does not exclude liability that the developer must bear by law (for example personal injury caused by intent or gross negligence). If any clause conflicts with mandatory law, the law prevails and the remaining clauses stay effective.",
+        ]),
+        sec("2. Weather and alerts", [
+            "Weather, forecasts, air quality and disaster warnings shown in the app come from third-party data sources or public information released by meteorological authorities. The app only displays and relays them; it does not create, rewrite or endorse them.",
+            "The app is not a meteorological service and has no affiliation, partnership or authorisation relationship with the China Meteorological Administration or any emergency-management authority.",
+            "Data may be delayed, missing, wrong or interrupted. Always follow the latest warnings issued by official meteorological and emergency-management channels, and never rely on this app as the sole basis for disaster prevention, operations, travel or personal safety.",
+            "Do not alter or splice alerts shown by the app and publish them in your own name, or use them in ways that violate weather-information publication rules.",
+        ]),
+        sec("3. Time, location and world clock", [
+            "Network time synchronisation depends on network latency, server state and the device oscillator; errors are typically tens of milliseconds to a few seconds, and reboots, offline states, battery optimisation or system limits may cause larger deviations.",
+            "The clock is for everyday reading and reminders only. Do not use it for aviation, maritime, railway dispatch, medical devices, financial trading, industrial control, attendance timing or statutory deadlines. For important schedules use dedicated devices or the system alarm as well.",
+            "Location results, time-zone conversion and daylight-saving rules may be inaccurate due to devices, OS versions or regional policy changes, and must not be relied on for navigation, cross-border compliance or legal documents.",
+        ]),
+        sec("4. Installers and updates", [
+            "Installers are hosted by the developer and downloads may fail because of networks, storage or server changes. The system verifies signature and file digest before installing.",
+            "Obtain installers only from official channels (GitHub Releases, Gitee releases or the in-app updater). Modified third-party builds may contain malicious code; the developer is not responsible for any consequences.",
+            "Installation always requires your confirmation; the app never installs anything silently in the background.",
+        ]),
+        sec("5. Content you provide", [
+            "Custom wallpapers, sounds and announcement text are chosen or entered by you; you are responsible for their legality, copyright and consequences.",
+            "Never place unlawful content in custom material, including content that endangers national security, discloses state secrets, incites hatred or discrimination, contains violence or pornography, infringes others' rights, or is used to covertly monitor people.",
+        ]),
+        sec("6. Open source and third-party builds", [
+            "The source code is published under the MIT licence, “as is”, without warranty. Builds compiled, modified or distributed by others are their own responsibility and unrelated to the developer.",
+            "Impersonating the official release, or using the app name, icon or interface in misleading promotion, is prohibited.",
+        ]),
+        sec("7. Liability and governing law", [
+            "To the extent permitted by law, the developer's total liability shall not exceed the amount you actually paid for the app (the app is free, i.e. zero), and the developer is not liable for indirect losses, lost profits or data loss.",
+            "This Disclaimer is governed by the laws of the Chinese mainland. Disputes should first be resolved amicably; otherwise either party may bring an action before a competent court. The Simplified Chinese version prevails; other translations are for reference only.",
+        ]),
+    ],
+}
 
 def to_traditional(doc: dict) -> dict:
     def conv(value):
@@ -291,6 +409,11 @@ def build_json() -> dict:
                 "zh_hant": to_traditional(TERMS_ZH),
                 "en": TERMS_EN,
             },
+            "disclaimer": {
+                "zh": DISCLAIMER_ZH,
+                "zh_hant": to_traditional(DISCLAIMER_ZH),
+                "en": DISCLAIMER_EN,
+            },
         },
     }
 
@@ -316,6 +439,7 @@ def render_html(kind: str, payload: dict) -> str:
     titles = {
         "privacy": ("辰光时钟 · 隐私政策", "Chenguang Clock Privacy Policy"),
         "terms": ("辰光时钟 · 用户协议", "Chenguang Clock Terms of Use"),
+        "disclaimer": ("辰光时钟 · 免责声明", "Chenguang Clock Disclaimer"),
     }
     return f"""<!doctype html>
 <html lang="zh-CN">
@@ -391,7 +515,11 @@ def main():
     ASSET_JSON.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    for kind, filename in (("privacy", "privacy.html"), ("terms", "terms.html")):
+    for kind, filename in (
+        ("privacy", "privacy.html"),
+        ("terms", "terms.html"),
+        ("disclaimer", "disclaimer.html"),
+    ):
         (STORE_DIR / filename).write_text(
             render_html(kind, payload), encoding="utf-8"
         )

@@ -533,6 +533,30 @@ extension _SettingsSectionHead on _SettingsScreenState {
               borderRadius: BorderRadius.circular(12),
             ),
             leading: _buildSubIcon(
+              Icons.warning_amber_rounded,
+              const Color(0xFFF59E0B),
+            ),
+            title: Text(
+              strings.t('s_privacy_disclaimer'),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const LegalDocumentPage(
+                    type: LegalDocumentType.disclaimer,
+                  ),
+                ),
+              );
+            },
+          ),
+          Divider(height: 1, color: dividerColor),
+          ListTile(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            leading: _buildSubIcon(
               consent.accepted
                   ? Icons.verified_user_outlined
                   : Icons.lock_outline_rounded,

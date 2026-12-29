@@ -117,6 +117,13 @@ class PrivacyConsentPage extends StatelessWidget {
                           ),
                           child: Text(strings.t('s_privacy_terms')),
                         ),
+                        TextButton(
+                          onPressed: () => _openLegal(
+                            context,
+                            LegalDocumentType.disclaimer,
+                          ),
+                          child: Text(strings.t('s_privacy_disclaimer')),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 18),

@@ -2683,6 +2683,16 @@ class AppStrings {
       "Conditions d’utilisation",
       "Nutzungsbedingungen",
     ],
+    "s_privacy_disclaimer": <String>[
+      "免责声明",
+      "免責聲明",
+      "Disclaimer",
+      "免責事項",
+      "면책 고지",
+      "Aviso legal",
+      "Avis de non-responsabilité",
+      "Haftungsausschluss",
+    ],
     "s_legal_updated": <String>[
       "更新日期：{d}",
       "更新日期：{d}",
