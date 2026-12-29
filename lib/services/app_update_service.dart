@@ -52,6 +52,9 @@ class UpdateInfo {
   final int versionCode;
   final String versionName;
   final String apkUrl;
+
+  /// 备用下载地址：主地址失败时自动换它重试（一般是 Gitee 附件）。
+  final String apkUrlBackup;
   final int fileSize;
   final String sha256;
   final String publishedAt;
@@ -70,6 +73,7 @@ class UpdateInfo {
     required this.versionName,
     required this.apkUrl,
     required this.fileSize,
+    this.apkUrlBackup = '',
     required this.sha256,
     required this.publishedAt,
     required this.forceUpdate,
@@ -93,11 +97,16 @@ class UpdateInfo {
     final rawUrl = asString(json['apk_url'] ?? json['apkUrl']).trim();
     final resolvedUrl =
         rawUrl.isEmpty ? '' : Uri.parse(baseUrl).resolve(rawUrl).toString();
+    final rawBackup =
+        asString(json['apk_url_backup'] ?? json['apkUrlBackup']).trim();
+    final resolvedBackup =
+        rawBackup.isEmpty ? '' : Uri.parse(baseUrl).resolve(rawBackup).toString();
 
     return UpdateInfo(
       versionCode: asInt(json['version_code'] ?? json['versionCode']),
       versionName: asString(json['version_name'] ?? json['versionName']),
       apkUrl: resolvedUrl,
+      apkUrlBackup: resolvedBackup,
       fileSize: asInt(json['file_size'] ?? json['fileSize']),
       sha256: asString(json['sha256']).trim().toLowerCase(),
       publishedAt: asString(json['published_at'] ?? json['publishedAt']),
@@ -330,6 +339,11 @@ class AppUpdateService {
 
   /// 下载 APK 到应用私有外部目录，边下边写；完成后校验大小与 SHA-256。
   ///
+  /// 提速做法：
+  /// 1. 主地址走腾讯云 COS 直链（同目录下的 `.apk.bin`），明显快于 Gitee 附件；
+  /// 2. 服务器支持分段（206）时开 4 路并发分块下载，每路自己写自己那一段；
+  /// 3. 主流挂了自动切备用地址（Gitee），用户无感。
+  ///
   /// [onProgress] 回调已下载字节与总字节（总大小未知时为 0）。
   /// [isCancelled] 返回 true 时中止并删除半成品。
   Future<File> downloadApk(
@@ -351,82 +365,238 @@ class AppUpdateService {
       if (cachedHash == info.sha256) return target;
     }
 
-    final HttpClient client = HttpClient();
-    IOSink? sink;
-    bool sinkClosed = false;
-    Future<void> closeSink() async {
-      if (!sinkClosed) {
-        sinkClosed = true;
-        try {
-          await sink?.close();
-        } catch (_) {}
-      }
+    final List<String> urls = <String>[];
+    for (final String u in <String>[info.apkUrl, info.apkUrlBackup]) {
+      if (u.trim().isNotEmpty && !urls.contains(u)) urls.add(u);
+    }
+    if (urls.isEmpty) {
+      throw UpdateDownloadException('没有可用的下载地址');
     }
 
+    final _ProgressThrottle throttle = _ProgressThrottle(onProgress);
+    Object? lastError;
+    for (final String url in urls) {
+      try {
+        await _downloadFrom(
+          url,
+          target,
+          info,
+          throttle: throttle,
+          isCancelled: isCancelled,
+        );
+        if (info.fileSize > 0 && target.lengthSync() != info.fileSize) {
+          throw UpdateDownloadException('文件大小不完整');
+        }
+        if (info.sha256.isNotEmpty) {
+          final String actual = await _sha256OfFile(target);
+          if (actual != info.sha256) throw UpdateChecksumException();
+        }
+        throttle.emit(info.fileSize, info.fileSize, force: true);
+        return target;
+      } catch (e) {
+        await _deleteQuietly(target);
+        if (e is UpdateCancelledException || e is UpdateChecksumException) {
+          rethrow;
+        }
+        lastError = e;
+        if (url != urls.last) {
+          AppLog.instance.warn('update', '下载源失败，换备用地址重试', e);
+        }
+      }
+    }
+    throw UpdateDownloadException('$lastError');
+  }
+
+  /// 从单个地址下载：先试分段并发，服务器不支持分段就退回单连接。
+  Future<void> _downloadFrom(
+    String url,
+    File target,
+    UpdateInfo info, {
+    required _ProgressThrottle throttle,
+    bool Function()? isCancelled,
+  }) async {
+    final int total = info.fileSize;
+    if (total >= _parallelThresholdBytes) {
+      final bool done = await _downloadParallel(
+        url,
+        target,
+        total,
+        throttle: throttle,
+        isCancelled: isCancelled,
+      );
+      if (done) return;
+    }
+    await _downloadSingle(
+      url,
+      target,
+      total,
+      throttle: throttle,
+      isCancelled: isCancelled,
+    );
+  }
+
+  /// 单连接顺序下载（服务器不支持分段时的兜底）。
+  Future<void> _downloadSingle(
+    String url,
+    File target,
+    int knownTotal, {
+    required _ProgressThrottle throttle,
+    bool Function()? isCancelled,
+  }) async {
+    final HttpClient client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 15);
+    IOSink? sink;
+    bool sinkClosed = false;
     try {
       final request = await client
-          .getUrl(Uri.parse(info.apkUrl))
+          .getUrl(Uri.parse(url))
           .timeout(const Duration(seconds: 20));
       request.followRedirects = true;
+      request.maxRedirects = 5;
       final response = await request.close().timeout(
             const Duration(seconds: 60),
           );
-
       if (response.statusCode != HttpStatus.ok) {
         throw UpdateDownloadException('HTTP ${response.statusCode}');
       }
-
-      final int total = info.fileSize > 0
-          ? info.fileSize
+      final int total = knownTotal > 0
+          ? knownTotal
           : (response.contentLength > 0 ? response.contentLength : 0);
 
-      // 用 final 局部变量承接 sink：await 之后 Dart 不会保留对可变
-      // `sink` 的非空类型提升，直接用 sink! 又容易在异常路径空指针。
       final IOSink out = target.openWrite();
       sink = out;
       int received = 0;
-
       await for (final List<int> chunk in response) {
-        if (isCancelled?.call() ?? false) {
-          throw UpdateCancelledException();
-        }
+        if (isCancelled?.call() ?? false) throw UpdateCancelledException();
         out.add(chunk);
         received += chunk.length;
-        onProgress?.call(received, total);
+        throttle.emit(received, total);
       }
-
       await out.flush();
       await out.close();
       sinkClosed = true;
-
-      if (info.fileSize > 0 && target.lengthSync() != info.fileSize) {
-        throw UpdateDownloadException('文件大小不完整');
-      }
-
-      if (info.sha256.isNotEmpty) {
-        final actual = await _sha256OfFile(target);
-        if (actual != info.sha256) {
-          throw UpdateChecksumException();
-        }
-      }
-
-      return target;
     } catch (e) {
-      // 任何失败/取消都关掉句柄并清掉半成品，避免留下损坏的 APK。
-      await closeSink();
-      if (await target.exists()) {
+      if (!sinkClosed) {
         try {
-          await target.delete();
+          await sink?.close();
         } catch (_) {}
+        sinkClosed = true;
       }
-      if (e is UpdateCancelledException ||
-          e is UpdateChecksumException ||
-          e is UpdateDownloadException) {
-        rethrow;
-      }
-      throw UpdateDownloadException('$e');
+      rethrow;
     } finally {
       client.close(force: true);
+    }
+  }
+
+  /// 4 路分段并发下载。返回 false 表示服务器不支持分段，交给单连接兜底。
+  Future<bool> _downloadParallel(
+    String url,
+    File target,
+    int total, {
+    required _ProgressThrottle throttle,
+    bool Function()? isCancelled,
+  }) async {
+    const int segments = _parallelConnections;
+    final int baseSize = total ~/ segments;
+    final List<List<int>> ranges = <List<int>>[];
+    for (int i = 0; i < segments; i++) {
+      final int start = baseSize * i;
+      final int end = (i == segments - 1) ? total - 1 : baseSize * (i + 1) - 1;
+      ranges.add(<int>[start, end]);
+    }
+
+    final RandomAccessFile raf = await target.open(mode: FileMode.write);
+    await raf.truncate(total);
+
+    bool rangeUnsupported = false;
+    bool aborted = false;
+    bool rafClosed = false;
+    Object? failure;
+    int received = 0;
+
+    Future<void> worker(List<int> range) async {
+      final HttpClient client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 15);
+      try {
+        final request = await client
+            .getUrl(Uri.parse(url))
+            .timeout(const Duration(seconds: 20));
+        request.followRedirects = true;
+        request.maxRedirects = 5;
+        request.headers.set(
+          HttpHeaders.rangeHeader,
+          'bytes=${range[0]}-${range[1]}',
+        );
+        final response = await request.close().timeout(
+              const Duration(seconds: 60),
+            );
+        if (response.statusCode == HttpStatus.ok) {
+          // 服务器忽略了 Range，整包返回：放弃并发，交给单连接兜底。
+          rangeUnsupported = true;
+          aborted = true;
+          await response.drain<void>().catchError((_) {});
+          return;
+        }
+        if (response.statusCode != HttpStatus.partialContent) {
+          throw UpdateDownloadException('HTTP ${response.statusCode}');
+        }
+        int pos = range[0];
+        await for (final List<int> chunk in response) {
+          if (aborted || rafClosed) return;
+          if (isCancelled?.call() ?? false) throw UpdateCancelledException();
+          raf.setPositionSync(pos);
+          raf.writeFromSync(chunk);
+          pos += chunk.length;
+          received += chunk.length;
+          throttle.emit(received, total);
+        }
+        if (pos != range[1] + 1) {
+          throw UpdateDownloadException('分段长度不符');
+        }
+      } catch (e) {
+        if (!aborted) {
+          aborted = true;
+          failure = e;
+        }
+        rethrow;
+      } finally {
+        client.close(force: true);
+      }
+    }
+
+    final List<Future<void>> jobs = ranges.map(worker).toList();
+    try {
+      await Future.wait(jobs, eagerError: true);
+    } catch (e) {
+      aborted = true;
+      // 让还在跑的几路先收尾，再关文件，避免写到已关闭的句柄上。
+      await Future.wait(jobs.map((f) => f.catchError((Object _) {})));
+      try {
+        await raf.close();
+      } catch (_) {}
+      rafClosed = true;
+      if (rangeUnsupported) return false;
+      if (failure is UpdateCancelledException) throw UpdateCancelledException();
+      throw UpdateDownloadException('${failure ?? e}');
+    } finally {
+      if (!rafClosed) {
+        try {
+          await raf.close();
+        } catch (_) {}
+        rafClosed = true;
+      }
+    }
+    return !rangeUnsupported;
+  }
+
+  static const int _parallelThresholdBytes = 3 * 1024 * 1024;
+  static const int _parallelConnections = 4;
+
+  static Future<void> _deleteQuietly(File f) async {
+    if (await f.exists()) {
+      try {
+        await f.delete();
+      } catch (_) {}
     }
   }
 
@@ -455,6 +625,25 @@ class AppUpdateService {
     } finally {
       client.close(force: true);
     }
+  }
+}
+
+/// 进度节流：并發下载时每秒可能回调上千次，节流到约 8 次/秒，
+/// 避免 setState 把主线程拖慢、反而显得卡。
+class _ProgressThrottle {
+  _ProgressThrottle(this.onProgress);
+
+  final void Function(int received, int total)? onProgress;
+  final Stopwatch _watch = Stopwatch()..start();
+  int _lastMs = -1000;
+
+  void emit(int received, int total, {bool force = false}) {
+    final cb = onProgress;
+    if (cb == null) return;
+    final int now = _watch.elapsedMilliseconds;
+    if (!force && now - _lastMs < 120) return;
+    _lastMs = now;
+    cb(received, total);
   }
 }
 
