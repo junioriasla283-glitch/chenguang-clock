@@ -273,6 +273,13 @@ class _UpdateDialogState extends State<_UpdateDialog> {
   bool _cancelRequested = false;
   bool _busy = false;
 
+  /// 每次点下载/点取消都自增。旧的一轮下载收尾时代号对不上，
+  /// 就不许再改界面状态，免得把新一轮的进度盖回“待下载”。
+  int _runId = 0;
+
+  /// 是否正在测速选线：这阶段还没有字节，界面得说清楚在干嘛。
+  bool _probing = false;
+
   @override
   void initState() {
     super.initState();
@@ -280,12 +287,14 @@ class _UpdateDialogState extends State<_UpdateDialog> {
   }
 
   Future<void> _startDownload() async {
+    final int run = ++_runId;
     setState(() {
       _phase = _DownloadPhase.downloading;
       _progress = 0;
       _received = 0;
       _errorKey = null;
       _cancelRequested = false;
+      _probing = true;
       _busy = false;
     });
 
@@ -293,7 +302,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       final file = await AppUpdateService.instance.downloadApk(
         widget.info,
         onProgress: (received, total) {
-          if (!mounted) return;
+          if (!mounted || run != _runId) return;
           setState(() {
             _received = received;
             if (total > 0) {
@@ -302,13 +311,19 @@ class _UpdateDialogState extends State<_UpdateDialog> {
             }
           });
         },
-        isCancelled: () => _cancelRequested,
+        onPhase: (phase) {
+          if (!mounted || run != _runId) return;
+          final bool probing = phase == 'probe';
+          if (probing != _probing) setState(() => _probing = probing);
+        },
+        isCancelled: () => _cancelRequested || run != _runId,
       );
-      if (!mounted) return;
+      if (!mounted || run != _runId) return;
       setState(() {
         _phase = _DownloadPhase.ready;
         _apkPath = file.path;
         _progress = 1;
+        _probing = false;
       });
       // 匿名计数：只报“某个版本被下载并校验通过”，不含设备号/机型/账号。
       // 未同意隐私政策或未配置上传通道时，本方法内部直接跳过。
@@ -321,22 +336,40 @@ class _UpdateDialogState extends State<_UpdateDialog> {
         );
       }
     } on UpdateCancelledException {
-      if (!mounted) return;
-      setState(() => _phase = _DownloadPhase.idle);
+      if (!mounted || run != _runId) return;
+      setState(() {
+        _phase = _DownloadPhase.idle;
+        _probing = false;
+      });
     } on UpdateChecksumException {
-      if (!mounted) return;
+      if (!mounted || run != _runId) return;
       setState(() {
         _phase = _DownloadPhase.error;
         _errorKey = 'upd_checksum_error';
+        _probing = false;
       });
     } catch (e) {
       AppLog.instance.warn('update', '下载更新包失败', e);
-      if (!mounted) return;
+      if (!mounted || run != _runId) return;
       setState(() {
         _phase = _DownloadPhase.error;
         _errorKey = 'upd_download_error';
+        _probing = false;
       });
     }
+  }
+
+  /// 取消：界面立刻回到“待下载”，后台那一轮由代号作废 + 取消标记收尾。
+  /// 以前只设了个标记，卡在测速阶段时没人看它，用户就以为取消键坏了。
+  void _cancelDownload() {
+    _runId++;
+    _cancelRequested = true;
+    setState(() {
+      _phase = _DownloadPhase.idle;
+      _probing = false;
+      _progress = 0;
+      _received = 0;
+    });
   }
 
   Future<void> _install() async {
@@ -540,7 +573,8 @@ class _UpdateDialogState extends State<_UpdateDialog> {
                           ClipRRect(
                             borderRadius: BorderRadius.circular(6),
                             child: LinearProgressIndicator(
-                              value: _total > 0 ? _progress : null,
+                              value:
+                                  (_total > 0 && !_probing) ? _progress : null,
                               minHeight: 8,
                               backgroundColor:
                                   cs.onSurface.withValues(alpha: 0.12),
@@ -553,13 +587,20 @@ class _UpdateDialogState extends State<_UpdateDialog> {
                             children: [
                               Expanded(
                                 child: Text(
-                                  _total > 0
-                                      ? strings.t(
-                                          'upd_downloading',
-                                          <String, String>{'percent': percent},
-                                        )
-                                      : strings.t('upd_downloading',
-                                          <String, String>{'percent': '…'}),
+                                  _probing
+                                      ? strings.t('upd_probing')
+                                      : (_total > 0
+                                          ? strings.t(
+                                              'upd_downloading',
+                                              <String, String>{
+                                                'percent': percent,
+                                              },
+                                            )
+                                          : strings.t(
+                                              'upd_downloading',
+                                              <String, String>{
+                                                  'percent': '…',
+                                                })),
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: cs.onSurface.withValues(alpha: 0.7),
@@ -656,7 +697,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
                       ),
                     if (_phase == _DownloadPhase.downloading)
                       TextButton(
-                        onPressed: () => _cancelRequested = true,
+                        onPressed: _cancelDownload,
                         child: Text(strings.t('upd_cancel')),
                       ),
                     if (_phase == _DownloadPhase.error)

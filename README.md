@@ -16,12 +16,12 @@
 
 不想自己编译？直接装现成的包（Android 7.0+，arm64）：
 
-- 最新版安装包：[chenguang-clock-2.16.15-b188-arm64.apk](https://github.com/junioriasla283-glitch/chenguang-clock/releases/download/v2.16.15/chenguang-clock-2.16.15-b188-arm64.apk)（22 MB，debug 证书，可直接覆盖安装）
+- 最新版安装包：[chenguang-clock-2.16.16-b189-arm64.apk](https://github.com/junioriasla283-glitch/chenguang-clock/releases/download/v2.16.16/chenguang-clock-2.16.16-b189-arm64.apk)（22 MB，debug 证书，可直接覆盖安装）
 - 全部版本：[Releases](https://github.com/junioriasla283-glitch/chenguang-clock/releases)
 
 *Don't want to build it yourself? Grab the prebuilt APK (Android 7.0+, arm64):*
 
-- *Latest APK: [chenguang-clock-2.16.15-b188-arm64.apk](https://github.com/junioriasla283-glitch/chenguang-clock/releases/download/v2.16.15/chenguang-clock-2.16.15-b188-arm64.apk) (22 MB, debug-signed, installs over older versions)*
+- *Latest APK: [chenguang-clock-2.16.16-b189-arm64.apk](https://github.com/junioriasla283-glitch/chenguang-clock/releases/download/v2.16.16/chenguang-clock-2.16.16-b189-arm64.apk) (22 MB, debug-signed, installs over older versions)*
 - *All versions: [Releases](https://github.com/junioriasla283-glitch/chenguang-clock/releases)*
 
 ![辰光时钟横屏主页](docs/screenshots/home-landscape.jpg)

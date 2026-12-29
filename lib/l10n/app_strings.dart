@@ -2453,6 +2453,16 @@ class AppStrings {
       "Taille du paquet {size}",
       "Paketgröße {size}",
     ],
+    "upd_probing": <String>[
+      "正在选择最快线路…",
+      "正在選擇最快線路…",
+      "Picking the fastest route…",
+      "最速の経路を選択中…",
+      "가장 빠른 경로 선택 중…",
+      "Eligiendo la ruta más rápida…",
+      "Sélection du meilleur itinéraire…",
+      "Schnellste Route wird gewählt…",
+    ],
     "upd_notes_full": <String>[
       "查看完整更新说明",
       "查看完整更新說明",

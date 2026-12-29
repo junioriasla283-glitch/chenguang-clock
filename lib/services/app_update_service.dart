@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -420,6 +421,7 @@ class AppUpdateService {
     UpdateInfo info, {
     void Function(int received, int total)? onProgress,
     bool Function()? isCancelled,
+    void Function(String phase)? onPhase,
   }) async {
     final Directory? base = await getExternalStorageDirectory();
     final Directory dir = base ?? await getTemporaryDirectory();
@@ -439,11 +441,19 @@ class AppUpdateService {
       throw UpdateDownloadException('没有可用的下载地址');
     }
     // 国内走腾讯云、海外走 GitHub，谁快用谁：先各试一小段，按速度排序。
-    final List<String> urls = await _rankBySpeed(info.apkUrls);
+    // 这段要明确告诉界面“在测速”，否则用户看到 0% 会以为卡死。
+    onPhase?.call('probe');
+    final List<String> urls = await _rankBySpeed(
+      info.apkUrls,
+      isCancelled: isCancelled,
+    );
+    if (isCancelled?.call() ?? false) throw UpdateCancelledException();
 
     final _ProgressThrottle throttle = _ProgressThrottle(onProgress);
     Object? lastError;
     for (final String url in urls) {
+      if (isCancelled?.call() ?? false) throw UpdateCancelledException();
+      onPhase?.call('download');
       try {
         await _downloadFrom(
           url,
@@ -479,12 +489,20 @@ class AppUpdateService {
   ///
   /// 逐个测（并发会互相抢带宽、排出来的是假数据）。速度只看“首字节之后
   /// 的传输时间”，否则握手 1 秒的延迟会把 10MB/s 和 2MB/s 的差距盖掉。
-  Future<List<String>> _rankBySpeed(List<String> urls) async {
+  Future<List<String>> _rankBySpeed(
+    List<String> urls, {
+    bool Function()? isCancelled,
+  }) async {
     if (urls.length < 2) return urls;
+    // 并行测速：串行的话三条线路最坏要等三份超时，界面会一直停在 0%。
+    final List<double?> probes = await Future.wait(
+      urls.map((String u) => _probeSpeed(u, isCancelled: isCancelled)),
+    );
+    if (isCancelled?.call() ?? false) throw UpdateCancelledException();
     final Map<String, double> scores = <String, double>{};
-    for (final String u in urls) {
-      final double? sc = await _probeSpeed(u);
-      if (sc != null && sc > 0) scores[u] = sc;
+    for (int i = 0; i < urls.length; i++) {
+      final double? sc = probes[i];
+      if (sc != null && sc > 0) scores[urls[i]] = sc;
     }
     if (scores.length < 2) return urls;
     final List<String> ranked = scores.keys.toList()
@@ -495,8 +513,29 @@ class AppUpdateService {
     return ranked;
   }
 
-  /// 试拉一小段，返回“字节/毫秒”的速度分；失败返回 null。
-  Future<double?> _probeSpeed(String url) async {
+  /// 测试用入口：直接测某条线路的测速结果，验证“卡住也会按时返回”。
+  @visibleForTesting
+  Future<double?> debugProbeSpeed(String url) => _probeSpeed(url);
+
+  /// 试拉一小段，返回“字节/毫秒”的速度分；失败或超时返回 null。
+  ///
+  /// 整体限时 [_probeTimeout]：以前只有建连接设了超时，服务器把数据挂着不发，
+  /// 这里就会一直等下去，界面永远 0%，点取消也没反应。
+  Future<double?> _probeSpeed(
+    String url, {
+    bool Function()? isCancelled,
+  }) async {
+    final double? result = await _probeSpeedOnce(
+      url,
+      isCancelled: isCancelled,
+    ).timeout(_probeTimeout, onTimeout: () => null);
+    return result;
+  }
+
+  Future<double?> _probeSpeedOnce(
+    String url, {
+    bool Function()? isCancelled,
+  }) async {
     final HttpClient client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 4);
     final Stopwatch watch = Stopwatch()..start();
@@ -517,6 +556,7 @@ class AppUpdateService {
       int got = 0;
       int firstByteMs = -1;
       await for (final List<int> chunk in res) {
+        if (isCancelled?.call() ?? false) return null;
         if (firstByteMs < 0) firstByteMs = watch.elapsedMilliseconds;
         got += chunk.length;
         if (got >= _probeBytes) break;
@@ -591,7 +631,7 @@ class AppUpdateService {
       final IOSink out = target.openWrite();
       sink = out;
       int received = 0;
-      await for (final List<int> chunk in response) {
+      await for (final List<int> chunk in response.timeout(_stallTimeout)) {
         if (isCancelled?.call() ?? false) throw UpdateCancelledException();
         out.add(chunk);
         received += chunk.length;
@@ -666,7 +706,7 @@ class AppUpdateService {
           throw UpdateDownloadException('HTTP ${response.statusCode}');
         }
         int pos = range[0];
-        await for (final List<int> chunk in response) {
+        await for (final List<int> chunk in response.timeout(_stallTimeout)) {
           if (aborted || rafClosed) return;
           if (isCancelled?.call() ?? false) throw UpdateCancelledException();
           raf.setPositionSync(pos);
@@ -713,6 +753,12 @@ class AppUpdateService {
     }
     return !rangeUnsupported;
   }
+
+  /// 单条线路测速的整体上限。宁可少一条测速结果，也不能让界面卡住。
+  static const Duration _probeTimeout = Duration(seconds: 3);
+
+  /// 下载过程中“多久没收到新数据”就认为这条线路挂了。
+  static const Duration _stallTimeout = Duration(seconds: 20);
 
   static const int _parallelThresholdBytes = 3 * 1024 * 1024;
   static const int _probeBytes = 512 * 1024;
