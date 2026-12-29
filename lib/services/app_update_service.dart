@@ -495,9 +495,20 @@ class AppUpdateService {
   }) async {
     if (urls.length < 2) return urls;
     // 并行测速：串行的话三条线路最坏要等三份超时，界面会一直停在 0%。
-    final List<double?> probes = await Future.wait(
-      urls.map((String u) => _probeSpeed(u, isCancelled: isCancelled)),
-    );
+    // 但也不能“等全部测完”——最慢那条能把下载白拖好几秒，
+    // 所以最多等 [_probeWindow]，到点就用已经测到的结果先开下。
+    final List<double?> probes = List<double?>.filled(urls.length, null);
+    final List<Future<void>> pending = <Future<void>>[];
+    for (int i = 0; i < urls.length; i++) {
+      pending.add(
+        _probeSpeed(urls[i], isCancelled: isCancelled).then((double? sc) {
+          probes[i] = sc;
+        }),
+      );
+    }
+    await Future.wait(pending).timeout(_probeWindow, onTimeout: () {
+      return <void>[];
+    });
     if (isCancelled?.call() ?? false) throw UpdateCancelledException();
     final Map<String, double> scores = <String, double>{};
     for (int i = 0; i < urls.length; i++) {
@@ -755,13 +766,18 @@ class AppUpdateService {
   }
 
   /// 单条线路测速的整体上限。宁可少一条测速结果，也不能让界面卡住。
-  static const Duration _probeTimeout = Duration(seconds: 3);
+  static const Duration _probeTimeout = Duration(milliseconds: 1500);
 
   /// 下载过程中“多久没收到新数据”就认为这条线路挂了。
   static const Duration _stallTimeout = Duration(seconds: 20);
 
   static const int _parallelThresholdBytes = 3 * 1024 * 1024;
-  static const int _probeBytes = 512 * 1024;
+
+  /// 只试拉 64KB：够比较快慢，又不至于让用户点完下载先等几秒才见动静。
+  static const int _probeBytes = 64 * 1024;
+
+  /// 测速最多等这么久，超了就拿已经测出来的结果先用上，边下边看。
+  static const Duration _probeWindow = Duration(milliseconds: 900);
   static const int _parallelConnections = 4;
 
   static Future<void> _deleteQuietly(File f) async {
