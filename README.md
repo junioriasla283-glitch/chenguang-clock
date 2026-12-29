@@ -24,23 +24,6 @@
 - *Latest APK: [chenguang-clock-2.16.12-b185-arm64.apk](https://github.com/junioriasla283-glitch/chenguang-clock/releases/download/v2.16.12/chenguang-clock-2.16.12-b185-arm64.apk) (22 MB, debug-signed, installs over older versions)*
 - *All versions: [Releases](https://github.com/junioriasla283-glitch/chenguang-clock/releases)*
 
-## 截图 / Screenshots
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/settings-appearance.jpg" alt="外观模式设置"><br><sub>设置 · 外观模式：跟随系统 / 纯黑 OLED / 日间高对比<br>Settings · appearance: follow system, pure-black OLED, high-contrast daytime</sub></td>
-    <td width="50%"><img src="docs/screenshots/settings-color-flow.jpg" alt="色彩流光设置"><br><sub>设置 · 色彩流光：RGB 彩虹流光与呼吸/幻彩/烟雾三种动效<br>Settings · color flow: RGB gradient with breathing, flowing and smoky modes</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/settings-weather.jpg" alt="天气与预警设置"><br><sub>设置 · 天气与预警：自动定位、每 3 小时刷新、图标动效<br>Settings · weather &amp; alerts: auto location, refresh every 3 h, animated icons</sub></td>
-    <td width="50%"><img src="docs/screenshots/settings-general-update.jpg" alt="通用与检查更新"><br><sub>设置 · 通用与更新：语言切换、关于、检查更新<br>Settings · general &amp; update: language, about, check for updates</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/settings-language.jpg" alt="界面语言选择"><br><sub>界面语言：简体中文 / 繁中 / English / 日本語 / 한국어等 8 种<br>Languages: 8 options including Simplified/Traditional Chinese, English, Japanese, Korean</sub></td>
-    <td width="50%"></td>
-  </tr>
-</table>
-
 ## 界面预览 / Screenshots
 
 真机横屏截图（辰光时钟 2.16 系列）。主页顶部天气行里的城市名已裁掉，避免暴露截图者的所在地：
