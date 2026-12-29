@@ -488,7 +488,10 @@ class _UpdateDialogState extends State<_UpdateDialog> {
                               color: cs.onSurface.withValues(alpha: 0.78),
                             ),
                           ),
-                          if (widget.info.notesUrl.isNotEmpty) ...[
+                          // 说明已经在 App 内完整显示，正常情况不引导用户跳网页；
+                          // 只有清单里确实没给完整说明时，才给一个归档入口兜底。
+                          if (widget.info.notesUrl.isNotEmpty &&
+                              widget.info.releaseNotesFull == null) ...[
                             const SizedBox(height: 6),
                             InkWell(
                               onTap: () async {

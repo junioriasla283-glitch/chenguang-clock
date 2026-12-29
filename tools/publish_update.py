@@ -125,6 +125,33 @@ def load_notes(args):
     return ""
 
 
+def load_notes_full(args):
+    path = getattr(args, "notes_full_json", "")
+    if not path:
+        return ""
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    if not isinstance(data, dict):
+        raise RuntimeError("--notes-full-json 必须是 {语言: 文案} 的 JSON 对象")
+    return data
+
+
+def derive_short_notes(full):
+    """从完整说明里截出给老客户端的短摘要：最多三行、每行不超过上限。"""
+    if not isinstance(full, dict):
+        return ""
+    text = full.get("zh") or next((v for v in full.values() if v), "")
+    if not text:
+        return ""
+    lines = [ln.strip() for ln in str(text).splitlines() if ln.strip()]
+    out = []
+    for ln in lines[:MAX_NOTES_LINES]:
+        ln = ln[:MAX_NOTES_LINE_CHARS]
+        out.append(ln)
+    short = "\n".join(out)
+    return short[:MAX_NOTES_TOTAL_CHARS]
+
+
 def load_token(env_file: str) -> str:
     token = os.environ.get("GITEE_TOKEN", "").strip()
     if token:
@@ -234,6 +261,11 @@ def main():
     parser.add_argument("--notes", help="纯文本更新说明文件（作为中文）")
     parser.add_argument("--notes-json", help="多语言更新说明 JSON 文件")
     parser.add_argument(
+        "--notes-full-json",
+        default="",
+        help="完整更新说明 JSON（{语言: 文案}），写进 release_notes_full，App 弹窗完整展示",
+    )
+    parser.add_argument(
         "--notes-url",
         default="",
         help="完整更新说明网页地址（清单写 notes_url，App 弹窗里显示入口）",
@@ -325,8 +357,12 @@ def main():
         "important": bool(args.important),
         "min_supported_code": args.min_code,
         "release_notes": load_notes(args),
+        "release_notes_full": load_notes_full(args),
         "notes_url": args.notes_url,
     }
+    # 老版本只认短说明，没写就得从长说明里自动截几行，否则弹窗还是会被撑爆。
+    if not info["release_notes"] and info["release_notes_full"]:
+        info["release_notes"] = derive_short_notes(info["release_notes_full"])
     check_notes_compact(info["release_notes"], args.notes_long)
 
     out_dir = os.path.join(root, "build", "update")

@@ -79,7 +79,14 @@ class UpdateInfo {
   /// 用户就永远点不到升级按钮了。完整说明放 [notesUrl] 指向的网页。
   final Object? releaseNotes;
 
-  /// 完整更新说明网页地址，清单里字段 `notes_url`；为空则不显示入口。
+  /// 完整更新说明：清单里字段 `release_notes_full`，结构同 [releaseNotes]。
+  ///
+  /// 弹窗优先显示这份，可以写长，弹窗自带滚动、按钮固定。
+  /// 老版本只认 [releaseNotes]（短摘要），所以清单里两份都得给：
+  /// 短的给老客户端保命，长的给新客户端看全。
+  final Object? releaseNotesFull;
+
+  /// 更新说明网页地址（归档用），清单里字段 `notes_url`。
   final String notesUrl;
 
   const UpdateInfo({
@@ -94,6 +101,7 @@ class UpdateInfo {
     required this.forceUpdate,
     required this.minSupportedCode,
     required this.releaseNotes,
+    this.releaseNotesFull,
     this.notesUrl = '',
     this.important = false,
     this.extraApkUrls = const <String>[],
@@ -166,6 +174,7 @@ class UpdateInfo {
         json['min_supported_code'] ?? json['minSupportedCode'],
       ),
       releaseNotes: json['release_notes'] ?? json['releaseNotes'],
+      releaseNotesFull: json['release_notes_full'] ?? json['releaseNotesFull'],
       notesUrl: asString(json['notes_url'] ?? json['notesUrl']).trim(),
       extraApkUrls: extraUrls,
       important: json['important'] == true ||
@@ -174,9 +183,17 @@ class UpdateInfo {
     );
   }
 
-  /// 按当前语言取更新说明，缺翻译时回退简体中文、英文，最后取任意非空值。
+  /// 按当前语言取更新说明。
+  ///
+  /// 优先清单里的完整说明 [releaseNotesFull]，没有再退回短摘要
+  /// [releaseNotes]。缺翻译时回退简体中文、英文，最后取任意非空值。
   String notesFor(String languageCode) {
-    final Object? raw = releaseNotes;
+    final String full = _pickNotes(releaseNotesFull, languageCode);
+    if (full.isNotEmpty) return full;
+    return _pickNotes(releaseNotes, languageCode);
+  }
+
+  String _pickNotes(Object? raw, String languageCode) {
     if (raw == null) return '';
 
     String asText(Object? v) {

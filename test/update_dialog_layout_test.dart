@@ -90,8 +90,7 @@ void main() {
     expect(button, findsOneWidget);
 
     final Rect rect = tester.getRect(button);
-    expect(rect.bottom, lessThanOrEqualTo(360),
-        reason: '按钮被顶出屏幕底部了');
+    expect(rect.bottom, lessThanOrEqualTo(360), reason: '按钮被顶出屏幕底部了');
     expect(rect.top, greaterThanOrEqualTo(0));
 
     // 按钮中心点必须能被命中（之前是画到卡片外，点不着）
@@ -128,7 +127,44 @@ void main() {
     final Rect rect =
         tester.getRect(find.text(const AppStrings('zh').t('upd_download')));
     expect(rect.bottom, lessThanOrEqualTo(330));
-    expect(tester.getCenter(find.text(const AppStrings('zh').t('upd_download'))).dy,
+    expect(
+        tester
+            .getCenter(find.text(const AppStrings('zh').t('upd_download')))
+            .dy,
         lessThan(330));
+  });
+
+  testWidgets('完整说明优先：短摘要与长说明同时给，弹窗显示长的', (tester) async {
+    await setSize(tester, const Size(800, 360));
+    await tester.pumpWidget(wrap(const Size(800, 360)));
+    await tester.pumpAndSettle();
+
+    const UpdateInfo both = UpdateInfo(
+      versionCode: 188,
+      versionName: '2.16.15',
+      apkUrl: 'https://example.com/a.apk',
+      fileSize: 23212683,
+      sha256: 'abc',
+      publishedAt: '2026-12-29',
+      forceUpdate: false,
+      minSupportedCode: 0,
+      releaseNotes: <String, String>{'zh': '短摘要一行'},
+      releaseNotesFull: <String, String>{
+        'zh': '• 第一条完整说明\n• 第二条完整说明\n• 第三条完整说明\n• 第四条完整说明',
+      },
+    );
+
+    showUpdateDialog(tester.element(find.byType(Scaffold)), info: both);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('第四条完整说明', findRichText: true), findsOneWidget);
+    expect(find.textContaining('短摘要一行', findRichText: true), findsNothing);
+    // 完整说明给了，就不该再引导跳网页
+    expect(find.text(const AppStrings('zh').t('upd_notes_full')), findsNothing);
+    // 长说明下按钮依然在屏幕里
+    final Rect rect =
+        tester.getRect(find.text(const AppStrings('zh').t('upd_download')));
+    expect(rect.bottom, lessThanOrEqualTo(360));
   });
 }
