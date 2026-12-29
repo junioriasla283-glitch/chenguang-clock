@@ -115,7 +115,7 @@ extension _SettingsSectionHead on _SettingsScreenState {
                           14,
                           14,
                         ),
-                        child: Row(
+                        child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
@@ -171,75 +171,6 @@ extension _SettingsSectionHead on _SettingsScreenState {
                                     ),
                                   ),
                                 ],
-                              ),
-                            ),
-                            const SizedBox(width: 14),
-                            GestureDetector(
-                              onTap: () {
-                                showDialog<void>(
-                                  context: context,
-                                  builder: (ctx) => Dialog(
-                                    backgroundColor: Colors.white,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        16,
-                                      ),
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(
-                                        16,
-                                      ),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          ClipRRect(
-                                            borderRadius: BorderRadius.circular(
-                                              10,
-                                            ),
-                                            child: Image.asset(
-                                              'assets/images/author_qr.png',
-                                              width: 240,
-                                              height: 240,
-                                              fit: BoxFit.contain,
-                                            ),
-                                          ),
-                                          const SizedBox(
-                                            height: 8,
-                                          ),
-                                          Text(
-                                            _t('s_wechat_id'),
-                                            style: TextStyle(
-                                              color: Colors.black87,
-                                              fontSize: 13,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.all(
-                                  4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(
-                                    10,
-                                  ),
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(
-                                    6,
-                                  ),
-                                  child: Image.asset(
-                                    'assets/images/author_qr.png',
-                                    width: 76,
-                                    height: 76,
-                                    fit: BoxFit.contain,
-                                  ),
-                                ),
                               ),
                             ),
                           ],

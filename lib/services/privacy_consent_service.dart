@@ -15,10 +15,10 @@ class PrivacyConsentService extends ChangeNotifier {
 
   /// 隐私政策版本。政策发生需要重新征得同意的变更时递增（v2、v3…），
   /// 同意记录按版本分键存储；旧版本的同意不会被当成新版本的同意。
-  /// 当前版本对应 legal_content 的更新日期 2026-12-27（v5：诊断日志条款补充
-  /// “一键上传日志”——仅在你主动点击时把诊断文本传到开发者日志存储）。
-  static const String version = 'v5';
-  static const String policyDate = '2026-12-27';
+  /// 当前版本对应 legal_content 的更新日期 2026-12-29（v6：新增“更新事件计数”
+  /// 条款——更新包下载校验通过后，只上报版本号，不含设备号/机型/账号）。
+  static const String version = 'v6';
+  static const String policyDate = '2026-12-29';
 
   static const String _kConsent = 'privacy_consent_$version';
 
@@ -28,6 +28,7 @@ class PrivacyConsentService extends ChangeNotifier {
     'privacy_consent_v2',
     'privacy_consent_v3',
     'privacy_consent_v4',
+    'privacy_consent_v5',
   ];
 
   bool _initialized = false;

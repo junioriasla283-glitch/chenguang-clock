@@ -5,7 +5,7 @@
     "en": "Chenguang Clock"
   },
   "email": "1531158512@qq.com",
-  "updated": "2026-12-27",
+  "updated": "2026-12-29",
   "docs": {
     "privacy": {
       "zh": {
@@ -19,7 +19,8 @@
               "2. IP 粗略归属地：当系统定位不可用、被拒绝，或自动定位需要兜底时，本应用可能通过 IP 地理服务获得城市级位置。该过程会向对应服务提供商暴露你的网络 IP，用于判断所在城市。",
               "3. 你选择的城市和设置：包括手动选择的城市、温度/天气单位、提醒时间、壁纸、语音和时钟偏好等。这些数据通过系统本地存储保存在你的设备上，不会上传到本应用自有服务器，因为本应用没有这类业务服务器。",
               "4. 诊断日志：应用运行日志、错误堆栈和版本信息默认只保存在本机，不做后台自动上传。只有当你主动点击“发送诊断信息”把文件分享给开发者，或主动点击“一键上传日志”时，相关内容才会离开设备并传输到开发者的日志存储（腾讯云 COS）用于排查故障；上传内容为诊断文本，包含应用版本、系统信息、运行日志和一个随机生成的匿名编号，不包含天气缓存、壁纸、定位坐标或你手动选择的文件。",
-              "5. 语音播报内容：语音播报优先使用设备自带语音引擎。若设备缺少可用语音引擎且你开启了在线语音兜底，播报所需的时间、日期、城市或天气短句可能被发送至第三方语音服务。本应用不使用麦克风录音，也不收集你的声纹。"
+              "5. 更新事件计数：当你在应用内点击“更新”、新版安装包完整下载并通过校验后，本应用会向开发者日志存储发送一条匿名计数记录，内容只有“哪个版本号被下载”和时间，不含设备编号、机型、账号或任何可识别你身份的信息。该记录仅用于统计真实安装量，不用于画像或广告。",
+              "6. 语音播报内容：语音播报优先使用设备自带语音引擎。若设备缺少可用语音引擎且你开启了在线语音兜底，播报所需的时间、日期、城市或天气短句可能被发送至第三方语音服务。本应用不使用麦克风录音，也不收集你的声纹。"
             ],
             "items": []
           },
@@ -132,7 +133,8 @@
               "2. IP 粗略歸屬地：當系統定位不可用、被拒絕，或自動定位需要兜底時，本應用可能通過 IP 地理服務獲得城市級位置。該過程會向對應服務提供商暴露你的網絡 IP，用於判斷所在城市。",
               "3. 你選擇的城市和設置：包括手動選擇的城市、溫度/天氣單位、提醒時間、壁紙、語音和時鐘偏好等。這些數據通過系統本地存儲保存在你的設備上，不會上傳到本應用自有服務器，因爲本應用沒有這類業務服務器。",
               "4. 診斷日誌：應用運行日誌、錯誤堆棧和版本信息只保存在本機。你主動點擊“導出診斷”或複製日誌併發送給開發者時，相關內容纔會離開設備。",
-              "5. 語音播報內容：語音播報優先使用設備自帶語音引擎。若設備缺少可用語音引擎且你開啓了在線語音兜底，播報所需的時間、日期、城市或天氣短句可能被髮送至第三方語音服務。本應用不使用麥克風錄音，也不收集你的聲紋。"
+              "5. 更新事件計數：當你在應用內點擊「更新」、新版安裝包完整下載並通過校驗後，本應用會向開發者日誌儲存發送一筆匿名計數記錄，內容只有「哪個版本號被下載」和時間，不含裝置編號、機型、帳號或任何可識別你身分的資訊。該記錄僅用於統計真實安裝量，不用於畫像或廣告。",
+              "6. 語音播報內容：語音播報優先使用設備自帶語音引擎。若設備缺少可用語音引擎且你開啓了在線語音兜底，播報所需的時間、日期、城市或天氣短句可能被髮送至第三方語音服務。本應用不使用麥克風錄音，也不收集你的聲紋。"
             ],
             "items": []
           },
@@ -245,7 +247,8 @@
               "IP-based approximate location: if device location is unavailable or denied, an IP geolocation provider may estimate a city-level location. Your network IP is exposed to that provider.",
               "Selected city and preferences: city, coordinates, alarms, wallpaper, voice, clock and weather settings are stored locally on your device.",
               "Diagnostic logs: logs, errors and version information remain on the device unless you explicitly export or copy them to the developer.",
-              "Speech content: announcements use the device speech engine. If online fallback is enabled and no local engine is available, short time/date/city/weather text may be sent to a third-party TTS provider. The app does not record microphone audio or voiceprints."
+              "Speech content: announcements use the device speech engine. If online fallback is enabled and no local engine is available, short time/date/city/weather text may be sent to a third-party TTS provider. The app does not record microphone audio or voiceprints.",
+              "Update event counting: after you tap \"Update\" in the app and the new package is fully downloaded and verified, the app sends one anonymous counting record to the developer log storage. It contains only which version was downloaded and the time — no device ID, model, account, or any information that can identify you. It is used solely to count real installations, never for profiling or advertising."
             ],
             "items": []
           },

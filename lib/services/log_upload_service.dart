@@ -49,6 +49,32 @@ class LogUploadService {
     final String safeReason = reason.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '');
     final String objectKey =
         'logs/clock-$device/$stamp-${safeReason.isEmpty ? 'manual' : safeReason}.log';
+    final ({bool ok, String message}) res = await _putText(objectKey, body);
+    return (ok: res.ok, message: res.message, objectKey: objectKey);
+  }
+
+  /// 匿名“更新已下载”事件：只记录版本号与时间，不含设备编号/机型/账号。
+  ///
+  /// 只在用户点“更新”且安装包完整下载并校验通过后调用一次；
+  /// 未配置上传通道、或用户未同意隐私政策时直接跳过。
+  static Future<void> reportUpdateDownloaded({
+    required int versionCode,
+    required String versionName,
+  }) async {
+    if (!configured) return;
+    final String objectKey =
+        'logs/clock-events/update-$versionCode-${_timeStamp()}.log';
+    final String body = 'event=update_downloaded\n'
+        'version_code=$versionCode\n'
+        'version_name=$versionName\n';
+    await _putText(objectKey, body);
+  }
+
+  /// 一次单对象 PUT（所有上报共用）。
+  static Future<({bool ok, String message})> _putText(
+    String objectKey,
+    String body,
+  ) async {
     final String host = '$_bucket.cos.$_region.myqcloud.com';
     final String url = 'https://$host/${_encodePath(objectKey)}';
     final List<int> payload = utf8.encode(body);
@@ -75,21 +101,17 @@ class LogUploadService {
       );
       if (resp.statusCode >= 200 && resp.statusCode < 300) {
         AppLog.instance.info('diag', '日志已上传：$objectKey');
-        return (ok: true, message: 'upload_ok', objectKey: objectKey);
+        return (ok: true, message: 'upload_ok');
       }
       AppLog.instance.warn(
         'diag',
         '日志上传失败 HTTP ${resp.statusCode}',
         text.isEmpty ? null : text.substring(0, text.length > 200 ? 200 : text.length),
       );
-      return (
-        ok: false,
-        message: 'HTTP ${resp.statusCode}',
-        objectKey: objectKey,
-      );
+      return (ok: false, message: 'HTTP ${resp.statusCode}');
     } catch (e) {
       AppLog.instance.warn('diag', '日志上传异常', e);
-      return (ok: false, message: '$e', objectKey: objectKey);
+      return (ok: false, message: '$e');
     } finally {
       client.close(force: true);
     }

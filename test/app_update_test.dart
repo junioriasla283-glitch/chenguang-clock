@@ -19,8 +19,8 @@ void main() {
     test('当前版本号能从 appVersion 解析', () {
       final service = AppUpdateService.instance;
       // 与 pubspec / app_log 同步的构建号；若以后改版本，这里应跟着升。
-      expect(service.currentCode, 181);
-      expect(service.currentName, '2.16.8');
+      expect(service.currentCode, 182);
+      expect(service.currentName, '2.16.9');
     });
   });
 

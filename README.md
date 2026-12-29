@@ -8,7 +8,7 @@
 
 不想自己编译？直接装现成的包（Android 7.0+，arm64）：
 
-- 最新版安装包：[chenguang-clock-2.16.8-b181-arm64.apk](https://github.com/junioriasla283-glitch/chenguang-clock/releases/download/v2.16.8/chenguang-clock-2.16.8-b181-arm64.apk)（23.3 MB，debug 证书，可直接覆盖安装）
+- 最新版安装包：[chenguang-clock-2.16.9-b182-arm64.apk](https://github.com/junioriasla283-glitch/chenguang-clock/releases/download/v2.16.9/chenguang-clock-2.16.9-b182-arm64.apk)（23.2 MB，debug 证书，可直接覆盖安装）
 - 全部版本：[Releases](https://github.com/junioriasla283-glitch/chenguang-clock/releases)
 
 ## 功能
@@ -21,6 +21,7 @@
 - **8 种语言**：简体中文、繁體中文、English、日本語、한국어、Español、Français、Deutsch。
 - **应用内更新**：每天首次打开检查一次，有新版提醒；「以后再说」当天不再打扰，次日再提醒；重大版本措辞更醒目但仍可跳过，从不强制安装。
 - **诊断日志**：出问题时可一键把本地日志传给开发者（只在你点按时上传，上传前可看清内容）。
+- **匿名安装计数**：应用内更新包下载校验通过后，只上报“哪个版本被下载了”和时间，不含设备号、机型、账号。
 
 ## 运行环境
 
@@ -71,7 +72,7 @@ lib/
   l10n/app_strings.dart      8 语言文案
 assets/
   legal/legal_content.json   隐私政策与用户协议（多语言）
-  images/                    应用图标、作者头像（微信名片不随仓库分发）
+  images/                    应用图标、作者头像
 android/
   app/src/main/              Android 壳、FileProvider、安装通道
 tool/                        图标生成、文案校验、法务文本校验脚本

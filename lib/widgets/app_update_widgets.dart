@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../l10n/app_strings.dart';
 import '../services/app_log.dart';
+import '../services/log_upload_service.dart';
+import '../services/privacy_consent_service.dart';
 import '../services/app_update_service.dart';
 
 /// 强调色：与设置页选中态一致的青绿。
@@ -306,6 +309,16 @@ class _UpdateDialogState extends State<_UpdateDialog> {
         _apkPath = file.path;
         _progress = 1;
       });
+      // 匿名计数：只报“某个版本被下载并校验通过”，不含设备号/机型/账号。
+      // 未同意隐私政策或未配置上传通道时，本方法内部直接跳过。
+      if (PrivacyConsentService.instance.accepted) {
+        unawaited(
+          LogUploadService.reportUpdateDownloaded(
+            versionCode: widget.info.versionCode,
+            versionName: widget.info.versionName,
+          ),
+        );
+      }
     } on UpdateCancelledException {
       if (!mounted) return;
       setState(() => _phase = _DownloadPhase.idle);

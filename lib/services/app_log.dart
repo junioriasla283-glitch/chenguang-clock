@@ -15,7 +15,7 @@ class AppLog {
   static final AppLog instance = AppLog._();
 
   /// 诊断信息头部显示的版本，升级版本时同步改这一行。
-  static const String appVersion = '2.16.8+181';
+  static const String appVersion = '2.16.9+182';
 
   static const int _maxBytes = 256 * 1024;
   static const int _keepFiles = 2;
